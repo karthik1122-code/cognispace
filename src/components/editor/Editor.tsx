@@ -4,9 +4,11 @@ import StarterKit from '@tiptap/starter-kit';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import Placeholder from '@tiptap/extension-placeholder';
+import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
 import {
   Heading1, Heading2, Heading3, List, ListOrdered, ListChecks, Code2, Quote, Minus, ChevronRight, Sparkles, Bold, Italic, Code, Strikethrough,
 } from 'lucide-react';
+import { TextSelection } from '@tiptap/pm/state';
 import { cn } from '../../lib/cn';
 
 interface EditorProps {
@@ -25,6 +27,24 @@ interface SlashItem {
   run: (editor: TiptapEditor, askAI: (p: string) => void) => void;
 }
 
+// A new toggle starts open, replacing the current line's block, with the cursor in its title.
+// It is inserted closed and opened in a second step: the details node view's own first-render
+// timer would otherwise flip an already-open toggle back to closed.
+function insertToggle(e: TiptapEditor) {
+  const { $from } = e.state.selection;
+  const block = $from.node($from.depth);
+  const start = $from.before($from.depth);
+  const keep = block.content.size ? [{ type: 'paragraph', content: block.content.toJSON() }] : [{ type: 'paragraph' }];
+  e.chain().focus()
+    .insertContentAt({ from: start, to: start + block.nodeSize }, {
+      type: 'details', attrs: { open: false },
+      content: [{ type: 'detailsSummary' }, { type: 'detailsContent', content: keep }],
+    })
+    .setTextSelection(start + 2)
+    .run();
+  e.commands.command(({ tr }) => { tr.setNodeMarkup(start, undefined, { open: true }); return true; });
+}
+
 const ITEMS: SlashItem[] = [
   { key: 'ai', label: 'Ask AI', hint: 'Generate or edit with Copilot', keywords: 'ai gpt gemini write copilot', icon: <Sparkles size={15} className="text-accent" />, run: (_e, ask) => ask('') },
   { key: 'h1', label: 'Heading 1', hint: 'Big section title', keywords: 'h1 title heading', icon: <Heading1 size={15} />, run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
@@ -33,7 +53,7 @@ const ITEMS: SlashItem[] = [
   { key: 'task', label: 'To-do list', hint: 'Track tasks with checkboxes', keywords: 'todo task check', icon: <ListChecks size={15} />, run: (e) => e.chain().focus().toggleTaskList().run() },
   { key: 'bullet', label: 'Bulleted list', hint: 'A simple list', keywords: 'bullet list ul', icon: <List size={15} />, run: (e) => e.chain().focus().toggleBulletList().run() },
   { key: 'ordered', label: 'Numbered list', hint: 'An ordered list', keywords: 'number ordered ol', icon: <ListOrdered size={15} />, run: (e) => e.chain().focus().toggleOrderedList().run() },
-  { key: 'toggle', label: 'Toggle', hint: 'Collapsible section', keywords: 'toggle details collapse', icon: <ChevronRight size={15} />, run: (e) => e.chain().focus().insertContent('<details open><summary>Toggle title</summary><p>Hidden content…</p></details><p></p>').run() },
+  { key: 'toggle', label: 'Toggle', hint: 'Collapsible section', keywords: 'toggle details collapse', icon: <ChevronRight size={15} />, run: insertToggle },
   { key: 'quote', label: 'Quote', hint: 'Highlight a passage', keywords: 'quote blockquote', icon: <Quote size={15} />, run: (e) => e.chain().focus().toggleBlockquote().run() },
   { key: 'code', label: 'Code block', hint: 'Monospaced snippet', keywords: 'code pre snippet', icon: <Code2 size={15} />, run: (e) => e.chain().focus().toggleCodeBlock().run() },
   { key: 'hr', label: 'Divider', hint: 'Separate sections', keywords: 'divider hr line', icon: <Minus size={15} />, run: (e) => e.chain().focus().setHorizontalRule().run() },
@@ -69,11 +89,13 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
   const showSlash = (next: SlashState | null) => { slashRef.current = next; setSlash(next); };
 
   // The menu is worked out from the text before the cursor on every change, so it cannot miss
-  // fast typing: a line that starts with "/" and has no space after it shows the menu.
+  // fast typing: a "/" at the start of a line or after a space, with no space after it, shows the menu.
+  // Code blocks are skipped so paths like "src/app" can be typed there.
   const syncSlash = (ed: TiptapEditor) => {
     const { empty, $from, head } = ed.state.selection;
-    const before = empty ? $from.parent.textContent.slice(0, $from.parentOffset) : '';
-    const m = /^\s*\/(\S*)$/.exec(before);
+    const inCode = $from.parent.type.spec.code;
+    const before = empty && !inCode ? $from.parent.textContent.slice(0, $from.parentOffset) : '';
+    const m = /(?:^|\s)\/(\S*)$/.exec(before);
     if (!m) { dismissedRef.current = null; if (slashRef.current) showSlash(null); return; }
     const from = head - m[1].length - 1; // where the "/" is
     if (dismissedRef.current === from) return; // closed with Escape: stay closed until the line changes
@@ -103,12 +125,37 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder: "Write, or press '/' for commands" }),
+      Details.configure({ persist: true, HTMLAttributes: { class: 'toggle-block' } }),
+      DetailsSummary,
+      DetailsContent,
+      Placeholder.configure({
+        includeChildren: true,
+        // Nested blocks (list items, toggle bodies) stay quiet; only top-level lines and toggle titles get a hint.
+        placeholder: ({ editor: ed, node, pos }) => {
+          if (node.type.name === 'detailsSummary') return 'Toggle title';
+          return ed.state.doc.resolve(pos).depth === 0 ? "Write, or press '/' for commands" : '';
+        },
+      }),
     ],
     content: initialContent || '<p></p>',
     editorProps: {
       attributes: { class: 'doc-editor', spellcheck: 'true' },
-      handleKeyDown: (_view, event) => {
+      handleKeyDown: (view, event) => {
+        // Enter in an open toggle's title moves into its empty first line instead of adding another one.
+        if (event.key === 'Enter' && !event.shiftKey && !slashRef.current) {
+          const { $from, empty } = view.state.selection;
+          if (empty && $from.parent.type.name === 'detailsSummary' && $from.parentOffset === $from.parent.content.size) {
+            const details = $from.node($from.depth - 1);
+            const contentPos = $from.after($from.depth);
+            const body = view.state.doc.nodeAt(contentPos);
+            const first = body?.firstChild;
+            if (details.attrs.open && first && first.type.name === 'paragraph' && first.content.size === 0) {
+              event.preventDefault();
+              view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, contentPos + 2)));
+              return true;
+            }
+          }
+        }
         const open = slashRef.current;
         if (open) {
           const list = matchesRef.current;
@@ -144,6 +191,13 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
     if (!ed || !open) return;
     showSlash(null);
     ed.chain().focus().deleteRange({ from: open.from, to: ed.state.selection.head }).run();
+    // "/" typed after some text: the new block starts on its own line instead of converting the text before it.
+    if (item.key !== 'ai' && ed.state.selection.$from.parentOffset > 0) {
+      if (ed.state.selection.$from.parent.textBetween(ed.state.selection.$from.parentOffset - 1, ed.state.selection.$from.parentOffset) === ' ') {
+        ed.commands.deleteRange({ from: ed.state.selection.from - 1, to: ed.state.selection.from });
+      }
+      ed.commands.splitBlock();
+    }
     onSlashUsed?.();
     item.run(ed, (p) => askRef.current(p));
   }
