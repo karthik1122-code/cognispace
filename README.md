@@ -10,6 +10,40 @@
 
 > The API runs on a free Render instance and sleeps when idle. The first request can take up to ~30 seconds; the app shows a "Waking up the server" banner while it starts.
 
+## At a glance
+
+**Why it is hard.** A notes app has to never lose writing, even across two tabs, a flaky connection or a server restart. Adding AI makes that harder: generated text must not land on a page without review, answers must come only from the user's own pages with sources, and the app must say "I couldn't find that" rather than guess.
+
+**How that is handled, and where it is tested:**
+
+| Problem | What the app does | Tested in |
+|---|---|---|
+| Lost or overwritten writing | Autosave says Saved only after the server confirms; a version check offers "keep mine" or "load theirs" on conflict | `server/tests/api.test.js`: saving with a stale version returns 409 with the current page |
+| AI text landing unreviewed | Copilot streams over SSE into a preview you insert, stop or undo | `server/tests/ai.test.js` covers streaming, error handling and model fallback; insert and undo live in the editor |
+| Made-up answers | BM25 search over page passages picks sources first; no match means no AI call and an honest reply | `server/tests/workspace.test.js`: "says it found nothing instead of guessing, without calling the AI" |
+
+The API test suite has 45 tests, all passing; CI also runs lint, the build and a Playwright browser journey on every push.
+
+**Honest limits.** No real-time multiplayer editing yet, and AI features need a Gemini key on the server.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[React app on Vercel\nTipTap editor, sprint board] -->|REST + SSE| A[Express 5 API on Render]
+  A --> DB[(MongoDB Atlas\npages, versions, tasks)]
+  A --> S[BM25 passage search]
+  S -->|sources found| G[Gemini\nanswers with citations]
+  A --> G
+```
+
+## Run the tests
+
+```bash
+npm ci && npm test        # 45 API tests against an in-memory MongoDB
+npm run test:e2e          # browser journey (needs Playwright)
+```
+
 ## The problem
 
 Teams decide things in their notes, then lose them. A meeting ends with "Priya will redesign onboarding by Friday", but that line never reaches the task board, and a week later nobody can find what was agreed or where.
