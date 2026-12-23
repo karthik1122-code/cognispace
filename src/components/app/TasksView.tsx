@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CountUp } from '../ui/motion';
-import { CalendarDays, FileText, LayoutGrid, Plus, Rows3, Trash2 } from 'lucide-react';
-import { Avatar, PriorityPill, StatusPill } from './Pills';
-import { PRIORITY_STYLE, STATUS_STYLE } from '../../lib/taskStyles';
+import { CalendarDays, LayoutGrid, Plus, Rows3, Trash2 } from 'lucide-react';
+import { Avatar, PriorityPill, StatusIcon, StatusPill } from './Pills';
+import { PRIORITY_STYLE } from '../../lib/taskStyles';
+import { Dogear } from '../landing/Logo';
 import { cn } from '../../lib/cn';
 import { STATUSES, type Doc, type Status, type Task } from '../../lib/types';
 
@@ -25,8 +26,8 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
     const d = t.documentId ? pageOf.get(t.documentId) : undefined;
     if (!d) return null;
     return (
-      <button onClick={() => onOpenDoc?.(d.id)} title={`Created from “${d.title}”`} className="flex max-w-full items-center gap-1 truncate text-[11.5px] text-faint hover:text-accent">
-        <FileText size={11} className="flex-none" /> <span className="truncate">{d.icon ? `${d.icon} ` : ''}{d.title || 'Untitled'}</span>
+      <button onClick={() => onOpenDoc?.(d.id)} title={`Created from “${d.title}”`} className="flex max-w-full items-center gap-1.5 truncate text-[12px] text-muted hover:text-fg hover:underline">
+        <Dogear size={11} className="flex-none" /> <span className="truncate">{d.icon ? `${d.icon} ` : ''}{d.title || 'Untitled'}</span>
       </button>
     );
   };
@@ -53,14 +54,14 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
     <div className="flex h-full flex-col">
       <div className="flex flex-none flex-wrap items-end gap-4 px-6 pb-4 pt-8 sm:px-10">
         <div>
-          <h1 className="text-[28px] font-bold tracking-[-0.03em]">Sprint board</h1>
+          <h1 className="text-[30px] font-semibold tracking-[-0.025em]">Sprint board</h1>
           <p className="mt-1 text-[13px] text-muted"><CountUp value={stats.open} /> open · <CountUp value={stats.done} /> done</p>
         </div>
 
         <div className="ml-2 hidden min-w-[160px] flex-1 sm:block sm:max-w-[260px]">
           <div className="mb-1 flex justify-between text-[11.5px] text-faint"><span>Sprint progress</span><span>{stats.pct}%</span></div>
           <div className="h-1.5 overflow-hidden rounded-full bg-fg/10" role="progressbar" aria-valuenow={stats.pct} aria-valuemin={0} aria-valuemax={100}>
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-accent via-[#d38bff] to-ok" initial={{ width: 0 }} animate={{ width: `${stats.pct}%` }} transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }} />
+            <motion.div className="h-full rounded-full bg-fg" initial={{ width: 0 }} animate={{ width: `${stats.pct}%` }} transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }} />
           </div>
         </div>
 
@@ -83,7 +84,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
 
         {!loading && tasks.length === 0 && (
           <div className="mx-auto mt-16 max-w-sm text-center">
-            <div className="float-y mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-line bg-fg/[0.03] text-2xl">🗂️</div>
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-line bg-fg/[0.03] text-2xl">🗂️</div>
             <h2 className="text-[16px] font-semibold">No tasks yet</h2>
             <p className="mb-4 mt-1 text-[13px] text-muted">Create your first task and drag it across the board as work moves forward.</p>
             <button onClick={() => onCreate({ name: 'My first task' })} className="btn-primary"><Plus size={14} /> Create a task</button>
@@ -101,10 +102,10 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
                   onDragOver={(e) => { e.preventDefault(); setOverCol(col); }}
                   onDragLeave={() => setOverCol((c) => (c === col ? null : c))}
                   onDrop={() => drop(col)}
-                  className={cn('flex min-h-[280px] flex-col rounded-2xl border bg-fg/[0.02] p-2 transition-colors', overCol === col ? 'border-accent/60 bg-accent/5' : 'border-line')}
+                  className={cn('flex min-h-[280px] flex-col rounded-xl p-1.5 transition-colors', overCol === col ? 'bg-mark/30' : 'bg-fg/[0.035]')}
                 >
                   <header className="flex items-center gap-2 px-2 pb-2 pt-1.5 text-[13px] font-medium">
-                    <span className={cn('h-2 w-2 rounded-full', STATUS_STYLE[col].dot)} /> {col}
+                    <StatusIcon status={col} /> {col}
                     <span className="text-faint">{items.length}</span>
                     <button aria-label={`Add task to ${col}`} onClick={() => onCreate({ status: col, name: 'New task' })} className="ml-auto grid h-6 w-6 place-items-center rounded-md text-faint hover:bg-fg/10 hover:text-fg"><Plus size={14} /></button>
                   </header>
@@ -116,7 +117,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
                         draggable
                         onDragStart={() => setDragId(t.id)}
                         onDragEnd={() => { setDragId(null); setOverCol(null); }}
-                        className={cn('group cursor-grab rounded-xl border border-line bg-surface p-3 shadow-sm transition hover:-translate-y-px hover:border-line-strong hover:shadow-lg active:cursor-grabbing', dragId === t.id && 'opacity-40')}
+                        className={cn('group cursor-grab rounded-lg border border-line bg-surface p-3 transition hover:border-line-strong active:cursor-grabbing', dragId === t.id && 'opacity-40')}
                       >
                         <div className="flex items-start gap-2">
                           <span className={cn('mt-1 h-3.5 w-[3px] flex-none rounded-full', PRIORITY_STYLE[t.priority].bar)} title={`${t.priority} priority`} />
@@ -141,7 +142,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
                         </div>
                         <div className="mt-2 empty:hidden">{sourceLink(t)}</div>
                         {t.progress > 0 && t.progress < 100 && (
-                          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fg/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-accent to-[#d38bff]" initial={{ width: 0 }} animate={{ width: `${t.progress}%` }} transition={{ duration: 0.6 }} /></div>
+                          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fg/10"><motion.div className="h-full rounded-full bg-mark" initial={{ width: 0 }} animate={{ width: `${t.progress}%` }} transition={{ duration: 0.6 }} /></div>
                         )}
                       </article>
                       </motion.div>

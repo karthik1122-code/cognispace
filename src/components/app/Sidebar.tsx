@@ -5,6 +5,7 @@ import {
 import { cn } from '../../lib/cn';
 import { Popover, MenuItem } from '../ui/Popover';
 import { Avatar } from './Pills';
+import { Logo } from '../landing/Logo';
 import { TEMPLATES, type DocTemplate } from '../../hooks/useWorkspace';
 import type { AuthUser, Doc } from '../../lib/types';
 import type { Theme } from '../../hooks/useTheme';
@@ -36,14 +37,14 @@ export function Sidebar(p: SidebarProps) {
   const childrenOf = (id: string) => p.docs.filter((d) => d.parentId === id);
   const toggle = (id: string) => setExpanded((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const Row = ({ doc, depth }: { doc: Doc; depth: number }) => {
+  const Row = ({ doc, depth, quiet = false }: { doc: Doc; depth: number; quiet?: boolean }) => {
     const kids = childrenOf(doc.id);
     const open = expanded.has(doc.id);
     const active = p.view === 'page' && p.activeId === doc.id;
     return (
       <div>
         <div
-          className={cn('group relative flex h-8 items-center gap-1 rounded-lg pr-1 text-[13.5px] transition-colors', active ? 'bg-fg/[0.08] text-fg' : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
+          className={cn('group relative flex h-8 items-center gap-1 rounded-lg pr-1 text-[13.5px] transition-colors', active ? (quiet ? 'bg-fg/[0.07] font-medium text-fg' : 'bg-mark font-medium text-[#161613]') : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
           style={{ paddingLeft: 6 + depth * 14 }}
         >
           <button
@@ -57,7 +58,7 @@ export function Sidebar(p: SidebarProps) {
             <span className="flex-none text-[15px] leading-none">{doc.icon || '📄'}</span>
             <span className="truncate">{doc.title || 'Untitled'}</span>
           </button>
-          <span className="reveal-on-hover absolute right-1 flex items-center gap-0.5 rounded-md bg-sidebar pl-1">
+          <span className="reveal-on-hover absolute right-1 flex items-center gap-0.5 rounded-md bg-sidebar pl-1 shadow-[0_0_0_1px_rgb(var(--fg)/.08)]">
             <IconBtn label="Add sub-page" onClick={() => { setExpanded((s) => new Set(s).add(doc.id)); p.onNewDoc(TEMPLATES[0], doc.id); }}><Plus size={13} /></IconBtn>
             <IconBtn label={doc.isStarred ? 'Unstar' : 'Star'} onClick={() => p.onToggleStar(doc.id)}><Star size={13} className={cn(doc.isStarred && 'fill-warn text-warn')} /></IconBtn>
             <IconBtn label="Delete" onClick={() => p.onDeleteDoc(doc.id)}><Trash2 size={13} /></IconBtn>
@@ -72,10 +73,7 @@ export function Sidebar(p: SidebarProps) {
     <aside className="flex h-full w-[264px] flex-none flex-col border-r border-line bg-sidebar" aria-label="Workspace navigation">
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
         <button onClick={p.onHome} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-fg/[0.05]">
-          <span className="grid h-6 w-6 place-items-center rounded-md bg-gradient-to-br from-[#8270ff] to-[#c06bff] shadow-glow">
-            <svg width="14" height="14" viewBox="0 0 32 32" fill="none"><path d="M21 11a7 7 0 1 0 0 10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="21.5" cy="16" r="2.4" fill="#fff" /></svg>
-          </span>
-          <span className="text-[14px] font-semibold tracking-tight">CogniSpace</span>
+          <Logo size={20} />
         </button>
         <Popover
           align="right"
@@ -85,7 +83,7 @@ export function Sidebar(p: SidebarProps) {
         >
           {(close) => (
             <>
-              <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-faint">New from template</div>
+              <div className="px-2.5 pb-1 pt-1.5 text-[12px] font-medium text-faint">New from template</div>
               {TEMPLATES.map((t) => (
                 <MenuItem key={t.label} onClick={() => { p.onNewDoc(t); close(); }}><span className="text-[15px]">{t.icon}</span>{t.label}</MenuItem>
               ))}
@@ -106,13 +104,13 @@ export function Sidebar(p: SidebarProps) {
       <nav className="flex-1 overflow-y-auto px-2 pb-3">
         <button
           onClick={p.onOpenHome}
-          className={cn('flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[13.5px] transition-colors', p.view === 'home' ? 'bg-fg/[0.08] text-fg' : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
+          className={cn('flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[13.5px] transition-colors', p.view === 'home' ? 'bg-mark font-medium text-[#161613]' : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
         >
           <Home size={15} /> Home
         </button>
         <button
           onClick={p.onOpenTasks}
-          className={cn('mb-1 flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[13.5px] transition-colors', p.view === 'tasks' ? 'bg-fg/[0.08] text-fg' : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
+          className={cn('mb-1 flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[13.5px] transition-colors', p.view === 'tasks' ? 'bg-mark font-medium text-[#161613]' : 'text-muted hover:bg-fg/[0.05] hover:text-fg')}
         >
           <KanbanSquare size={15} /> Sprint board
         </button>
@@ -120,7 +118,7 @@ export function Sidebar(p: SidebarProps) {
         {starred.length > 0 && (
           <>
             <SectionLabel>Favorites</SectionLabel>
-            {starred.map((d) => <Row key={`s-${d.id}`} doc={d} depth={0} />)}
+            {starred.map((d) => <Row key={`s-${d.id}`} doc={d} depth={0} quiet />)}
           </>
         )}
 
@@ -168,7 +166,7 @@ export function Sidebar(p: SidebarProps) {
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-2 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-faint">{children}</div>;
+  return <div className="px-2 pb-1 pt-4 text-[12px] font-medium text-faint">{children}</div>;
 }
 
 function IconBtn({ children, label, onClick }: { children: React.ReactNode; label: string; onClick: () => void }) {

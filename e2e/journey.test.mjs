@@ -18,7 +18,7 @@ test.before(async () => {
     try { if ((await fetch(`${BASE}/health`)).ok) break; } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROME });
 });
 
 test.after(async () => {
@@ -40,7 +40,7 @@ const password = "a-long-password";
 test("sign up, write a page, and it is still there after a reload", async () => {
   const { page, problems } = await newPage();
   await page.goto(BASE);
-  await page.getByRole("button", { name: /start building free/i }).click();
+  await page.getByRole("button", { name: /start free/i }).first().click();
   await page.getByRole("heading", { name: /create your workspace/i }).waitFor();
 
   await page.getByRole("button", { name: /^create account$/i }).click();
@@ -105,9 +105,9 @@ test("command palette finds a page, and logging out ends the session", async () 
 
   await page.locator("aside").getByText("Ada Test").click();
   await page.getByRole("menuitem", { name: /log out/i }).click();
-  await page.getByRole("button", { name: /start building free/i }).waitFor();
+  await page.getByRole("button", { name: /start free/i }).first().waitFor();
   await page.reload();
-  await page.getByRole("button", { name: /start building free/i }).waitFor(); // still signed out
+  await page.getByRole("button", { name: /start free/i }).first().waitFor(); // still signed out
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -147,6 +147,35 @@ test("notes -> tasks: a page's open to-dos become linked board cards, without AI
   await dialog.getByText("Already on the board").first().waitFor();
   assert.equal(await dialog.getByRole("button", { name: /^add/i }).isDisabled(), true);
   await dialog.getByRole("button", { name: "Cancel" }).click();
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test("folding one line makes a task with its owner and date, marks the line, and can be undone", async () => {
+  const { page, problems } = await newPage();
+  await logIn(page);
+  await page.locator("main button.btn-primary", { hasText: "New page" }).click();
+  await page.getByPlaceholder("Untitled").fill("Fold test");
+  await page.locator(".ProseMirror").click();
+  await page.keyboard.type("Meera must book the room by Friday");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("The room has a window");
+  await page.waitForTimeout(1500);
+
+  await page.locator(".ProseMirror p").first().hover();
+  await page.getByRole("button", { name: /^Fold “Meera/ }).click();
+  await page.getByText("Added to the board for Meera, due Friday").waitFor();
+  assert.equal(await page.locator(".line-folded").count(), 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.waitForFunction(() => !document.querySelector(".line-folded"));
+
+  // The keyboard does the same, and the task links back to the page.
+  await page.locator(".ProseMirror p").first().click();
+  await page.keyboard.press("Control+Enter");
+  await page.locator(".line-folded").waitFor();
+  await page.locator("aside").getByRole("button", { name: /sprint board/i }).click();
+  const card = page.locator("article", { hasText: "Meera must book the room" });
+  assert.match(await card.innerText(), /Friday[\s\S]*Fold test/);
   assert.deepEqual(problems, []);
   await page.close();
 });

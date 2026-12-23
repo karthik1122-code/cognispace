@@ -10,13 +10,21 @@ import {
 } from 'lucide-react';
 import { TextSelection } from '@tiptap/pm/state';
 import { cn } from '../../lib/cn';
+import { Dogear } from '../landing/Logo';
+import { foldedLines, lineText, redrawFolds } from './foldedLines';
 
 interface EditorProps {
   initialContent: string;
   onChange: (html: string) => void;
   onAskAI: (prompt: string) => void;
   onSlashUsed?: () => void;
+  /** Whether a line already has a task made from it. */
+  foldState?: (text: string) => 'open' | 'done' | null;
+  /** Makes a task from one line, or opens the board if it already has one. */
+  onFold?: (text: string) => void;
 }
+
+type Line = { top: number; height: number; text: string };
 
 interface SlashItem {
   key: string;
@@ -72,7 +80,11 @@ function placeMenu(c: { top: number; bottom: number; left: number }) {
   return { bottom: window.innerHeight - c.top + 6, left, maxHeight: Math.max(120, Math.min(MENU_MAX_H, above)) };
 }
 
-export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: EditorProps) {
+export function Editor({ initialContent, onChange, onAskAI, onSlashUsed, foldState, onFold }: EditorProps) {
+  const [line, setLine] = useState<Line | null>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const foldStateRef = useRef(foldState);
+  const foldRef = useRef(onFold);
   const [slash, setSlash] = useState<SlashState | null>(null);
   const [index, setIndex] = useState(0);
   const [sel, setSel] = useState<{ top: number; left: number; text: string } | null>(null);
@@ -118,7 +130,25 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
     askRef.current = onAskAI;
     changeRef.current = onChange;
     matchesRef.current = matches;
+    foldStateRef.current = foldState;
+    foldRef.current = onFold;
   });
+
+  /** The line of notes at a position, if it can become a task: not a heading, code or a toggle title. */
+  const lineAt = (ed: TiptapEditor, pos: number): Line | null => {
+    const $p = ed.state.doc.resolve(pos);
+    if ($p.parent.type.name !== 'paragraph') return null;
+    const text = lineText($p.parent.textContent), dom = ed.view.nodeDOM($p.before($p.depth));
+    if (text.length < 3 || !(dom instanceof HTMLElement) || !wrap.current) return null;
+    const r = dom.getBoundingClientRect();
+    return { top: r.top - wrap.current.getBoundingClientRect().top, height: r.height, text };
+  };
+  const track = (e: React.MouseEvent) => {
+    if (!editor || !onFold || (e.target as HTMLElement).closest('[data-fold]')) return;
+    const box = editor.view.dom.getBoundingClientRect();
+    const at = editor.view.posAtCoords({ left: Math.min(e.clientX, box.left + 90), top: e.clientY });
+    setLine(at ? lineAt(editor, at.pos) : null);
+  };
 
   const editor = useEditor({
     extensions: [
@@ -128,6 +158,8 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
       Details.configure({ persist: true, HTMLAttributes: { class: 'toggle-block' } }),
       DetailsSummary,
       DetailsContent,
+      // eslint-disable-next-line react-hooks/refs -- read when the page is drawn, not while rendering
+      foldedLines((t) => foldStateRef.current?.(t) ?? null),
       Placeholder.configure({
         includeChildren: true,
         // Nested blocks (list items, toggle bodies) stay quiet; only top-level lines and toggle titles get a hint.
@@ -141,6 +173,14 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
     editorProps: {
       attributes: { class: 'doc-editor', spellcheck: 'true' },
       handleKeyDown: (view, event) => {
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && foldRef.current) {
+          // The editor hears about a click slightly late, so ask the browser where the cursor is.
+          const dom = window.getSelection();
+          const at = dom?.anchorNode && view.dom.contains(dom.anchorNode) ? view.posAtDOM(dom.anchorNode, dom.anchorOffset) : view.state.selection.from;
+          const $from = view.state.doc.resolve(at);
+          const text = lineText($from.parent.textContent);
+          if ($from.parent.type.name === 'paragraph' && text.length >= 3) { event.preventDefault(); foldRef.current(text); return true; }
+        }
         // Enter in an open toggle's title moves into its empty first line instead of adding another one.
         if (event.key === 'Enter' && !event.shiftKey && !slashRef.current) {
           const { $from, empty } = view.state.selection;
@@ -173,11 +213,12 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
     onUpdate: ({ editor: ed }) => {
       changeRef.current(ed.getHTML());
       syncSlash(ed);
+      setLine(lineAt(ed, ed.state.selection.from));
     },
     onSelectionUpdate: ({ editor: ed }) => {
       syncSlash(ed);
       const { from, to, empty } = ed.state.selection;
-      if (empty) { setSel(null); return; }
+      if (empty) { setSel(null); setLine(lineAt(ed, from)); return; }
       const text = ed.state.doc.textBetween(from, to, ' ');
       if (!text.trim()) { setSel(null); return; }
       const c = ed.view.coordsAtPos(from);
@@ -214,11 +255,27 @@ export function Editor({ initialContent, onChange, onAskAI, onSlashUsed }: Edito
     return () => document.removeEventListener('mousedown', close);
   }, [slash]);
 
+  // Tasks changed: mark the lines again.
+  useEffect(() => { if (editor && !editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(redrawFolds, true).setMeta('addToHistory', false)); }, [editor, foldState]);
+
   if (!editor) return null;
+  const folded = line ? foldState?.(line.text) : null;
 
   return (
-    <div className="relative">
+    <div ref={wrap} className="relative" onMouseMove={track} onMouseLeave={() => setLine(null)}>
       <EditorContent editor={editor} />
+
+      {line && onFold && !slash && (
+        <button
+          data-fold onMouseDown={(e) => e.preventDefault()} onClick={() => onFold(line.text)}
+          title={folded ? 'Open the board' : 'Make a task from this line (⌘↵)'}
+          aria-label={folded ? `Open the task for “${line.text}”` : `Fold “${line.text}” into a task`}
+          style={{ top: line.top + Math.min(line.height, 28) / 2 - 14 }}
+          className={cn('absolute -right-1 z-10 flex h-7 items-center whitespace-nowrap gap-1.5 rounded-md px-2 text-[12.5px] font-medium shadow-[0_0_0_1px_rgb(var(--fg)/.12)] sm:left-full sm:right-auto sm:ml-3', folded ? 'bg-mark text-[#161613]' : 'bg-app text-muted hover:bg-mark hover:text-[#161613]')}
+        >
+          <Dogear size={13} fold={folded ? '#fff' : undefined} />{folded === 'done' ? 'Done' : folded ? 'On the board' : 'Fold'}
+        </button>
+      )}
 
       {slash && (
         <div

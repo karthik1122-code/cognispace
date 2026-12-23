@@ -15,7 +15,7 @@ let transport = async ({ to, subject, text }) => {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || "CogniSpace <onboarding@resend.dev>", to: [to], subject, text }),
+    body: JSON.stringify({ from: process.env.EMAIL_FROM || "Dogear <onboarding@resend.dev>", to: [to], subject, text }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Email provider returned ${res.status}`);

@@ -18,7 +18,7 @@ test.before(async () => {
     try { if ((await fetch(`${BASE}/health`)).ok) break; } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: process.env.CHROME });
 });
 
 test.after(async () => {
@@ -40,7 +40,7 @@ async function newPage() {
 test("a page shared by link can be read signed out, and stops working when unshared", async () => {
   const { page, problems } = await newPage();
   await page.goto(BASE);
-  await page.getByRole("button", { name: /start building free/i }).click();
+  await page.getByRole("button", { name: /start free/i }).first().click();
   await page.getByLabel("Name").fill("Grace Test");
   await page.getByLabel("Email").fill(email);
   await page.locator("input[type=password]").fill(password);

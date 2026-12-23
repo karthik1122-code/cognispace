@@ -6,6 +6,9 @@ import { Task } from "../models/Task.js";
 import { pageBlocks, pagePlainText } from "../lib/pageText.js";
 import { generateJson, aiMessage } from "./ai.service.js";
 import { badRequest, notFound } from "../lib/httpError.js";
+import { readOwnerAndDue } from "../../shared/actionItems.js";
+
+export { readOwnerAndDue };
 
 const PRIORITY = ["Urgent", "High", "Medium", "Low"];
 export const MAX_SUGGESTIONS = 15;
@@ -19,20 +22,6 @@ async function ownedPage(userId, documentId) {
   const doc = await Document.findOne({ _id: documentId, userId, isArchived: false }).lean();
   if (!doc) throw notFound("Page not found.");
   return doc;
-}
-
-// "Priya to redesign X by Friday", "Arjun: run the test", "Ana will send it by 21 Nov"
-const OWNER = /^([A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)?)(?::\s+|\s+(?:to|will|should|must)\s+)/;
-const DUE = /\b(?:by|before|due|until)\s+((?:next\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|tonight|end of (?:the )?(?:day|week|month)|eod|eow|\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}|[A-Z][a-z]{2,8}\s+\d{1,2}(?:st|nd|rd|th)?)\b/i;
-const NOT_NAMES = new Set(["We", "I", "You", "They", "Need", "Must", "Also", "Then", "Please", "Make", "Remember", "Note", "Todo", "Follow", "Next"]);
-
-/** Owner and deadline written in the line itself, so even without AI a to-do keeps them. */
-export function readOwnerAndDue(text) {
-  const o = OWNER.exec(text);
-  const owner = o && !NOT_NAMES.has(o[1].split(" ")[0]) ? o[1] : "";
-  const d = DUE.exec(text);
-  const due = d ? d[1].charAt(0).toUpperCase() + d[1].slice(1) : "";
-  return { assignee: owner, due };
 }
 
 /** Unchecked to-dos are action items by definition, so they never need the AI. */

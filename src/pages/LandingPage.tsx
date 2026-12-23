@@ -1,15 +1,11 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { RotatingWords, ScrollProgress, SplitWords } from '../components/ui/motion';
-import { staggerChild, staggerParent } from '../components/ui/variants';
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, GitBranch, Moon, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, MotionConfig, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
+import { AskPages } from '../components/landing/AskPages';
+import { FoldText } from '../components/landing/FoldText';
+import { FoldPage } from '../components/landing/FoldPage';
 import { Logo } from '../components/landing/Logo';
-import { LiveDemo } from '../components/landing/LiveDemo';
-import { FeatureScroll } from '../components/landing/FeatureScroll';
-import { FeatureBento } from '../components/landing/FeatureBento';
-import { HowItWorks, Shipped, Shortcuts } from '../components/landing/Sections';
-import { BoardIllustration, CopilotIllustration, HistoryIllustration, SlashIllustration } from '../components/landing/Illustrations';
-import { useTheme } from '../hooks/useTheme';
+import { EASE } from '../components/ui/variants';
 import { cn } from '../lib/cn';
 
 interface Props {
@@ -19,303 +15,149 @@ interface Props {
   onTryDemo: () => Promise<string | void>;
 }
 
-const ROWS = [
-  {
-    fig: 'Fig 0.1', label: 'Editor', title: 'Write at the speed of thought.',
-    body: 'Type “/” for headings, to-dos, toggles and code. Everything is a keyboard shortcut away, and autosave only says “Saved” when the server confirms it.',
-    art: <SlashIllustration />,
-  },
-  {
-    fig: 'Fig 0.2', label: 'Copilot', title: 'Ask anything about all your notes.',
-    body: 'Ask “When is the beta launch?” and Copilot searches every page, then answers with numbered sources you can click. On a page, it improves, summarizes or writes, and nothing lands until you review it.',
-    art: <CopilotIllustration />,
-  },
-  {
-    fig: 'Fig 0.3', label: 'Sprints', title: 'Notes become tasks in one click.',
-    body: 'Copilot finds the action items on a page, including who and by when. Tick the ones you want and they land on the sprint board, each linked back to the page it came from.',
-    art: <BoardIllustration />,
-  },
-  {
-    fig: 'Fig 0.4', label: 'History', title: 'Nothing you write is ever lost.',
-    body: 'Snapshots are saved as you work. Restore an older version in one click, and your current text stays in history in case you change your mind.',
-    art: <HistoryIllustration />,
-  },
+const REPO = 'https://github.com/karthik1122-code/cognispace';
+
+const VIEWS = [
+  { key: 'page', tab: 'Write', text: 'Headings, to-dos, toggles and code, all from the “/” key.' },
+  { key: 'tasks', tab: 'Pick the tasks', text: 'Dogear finds the action items. You tick the ones you want.' },
+  { key: 'board', tab: 'Get them done', text: 'Drag tasks across the board. Each one opens the page it came from.' },
 ];
 
-const SHIPPED = [
-  { tag: 'Reliability', title: 'Saves that tell the truth', body: 'Offline edits retry automatically. If another tab changed the page, you choose which version wins.' },
-  { tag: 'Safety', title: 'Undo for deletes and AI inserts', body: 'Delete a page or insert AI text, then take it back within seconds.' },
-  { tag: 'Speed', title: 'Command palette', body: 'Search every page by title or content and run commands with ⌘K.' },
-];
-
-const SHORTCUTS: [string[], string][] = [
-  [['⌘', 'K'], 'Search and commands'],
-  [['/'], 'Insert a block'],
-  [['⌘', 'J'], 'Open Copilot'],
-  [['⌘', 'B'], 'Toggle sidebar'],
-];
-
-const STACK = ['React 19', 'TypeScript', 'TipTap', 'Gemini', 'Express', 'MongoDB'];
-
-const STEPS = [
-  { n: '01', title: 'Write', body: 'Take notes as usual. Type “/” for headings, to-dos, toggles and code.' },
-  { n: '02', title: 'Turn notes into tasks', body: 'Create tasks from the page. Owners and dates come along, and each card links back to the note.' },
-  { n: '03', title: 'Ask, don’t search', body: 'Ask about anything you have written and get an answer with the pages it came from.' },
+const DETAILS = [
+  ['It only says Saved when it is', 'If you go offline, your edits wait and retry. If another tab changed the page, you choose which version to keep.'],
+  ['Every version is kept', 'Dogear takes a snapshot as you write, up to 50 per page. Restore one and your current text goes into history too.'],
+  ['You approve what AI writes', 'Copilot shows its draft first. Nothing touches your page until you insert it, and you can undo that.'],
+  ['Share one page, not everything', 'Make a read-only link to a single page. Switch it off and the link stops working.'],
+  ['Your data is yours to take', 'Export every page and task as one file, or delete your account and everything in it.'],
+  ['Hands on the keyboard', 'Press ⌘K to search, / to add a block and ⌘J to ask. That’s most of it.'],
 ];
 
 const FAQ = [
-  { q: 'Is CogniSpace free?', a: 'Yes, it is free while in beta. There is no card to enter and nothing to install.' },
-  { q: 'Does the AI make things up?', a: 'Ask your workspace answers only from your own pages and shows the sources it used. If nothing matches, it says so instead of guessing.' },
-  { q: 'Which AI does Copilot use?', a: 'Google Gemini. Requests go through our server, are rate limited, and the result is shown for you to review before anything is inserted.' },
-  { q: 'Can I get my data out?', a: 'Yes. Export all of your pages and tasks as JSON from Settings, or delete your account and data in one step.' },
-  { q: 'Is it real-time multiplayer?', a: 'Not yet. Today it is a fast single-player workspace with safe autosave and conflict handling. Collaboration is on the roadmap.' },
+  ['Is Dogear free?', 'Yes, while it’s in beta. You don’t need a card.'],
+  ['Does the AI make things up?', 'When you ask about your notes, it answers only from your pages and shows which ones. If it finds nothing, it says so.'],
+  ['Which AI does it use?', 'Google Gemini, through our server. Finding your to-dos and searching your pages also work without it.'],
+  ['Can two people edit a page at once?', 'Not yet. You can share a page for others to read. If you have it open in two tabs, Dogear warns you before anything is replaced.'],
 ];
 
-
-const REPO = 'https://github.com/karthik1122-code/cognispace';
-
-/** Oversized outlined type that slides sideways as you scroll. */
-function KineticBand() {
-  const { scrollYProgress } = useScroll();
-  const x = useSpring(useTransform(scrollYProgress, [0, 1], ['0%', '-38%']), { stiffness: 80, damping: 20 });
-  const word = (t: string, solid?: boolean) => <span className={solid ? 'text-gradient-accent' : 'text-outline'}>{t}</span>;
-  return (
-    <section className="overflow-hidden border-b border-line py-10" aria-hidden>
-      <motion.div style={{ x }} className="flex w-max items-center gap-10 whitespace-nowrap text-[clamp(64px,11vw,168px)] font-semibold leading-none tracking-[-0.06em]">
-        {[0, 1, 2].map((k) => <span key={k} className="flex items-center gap-10">{word('Write.')}{word('Plan.', true)}{word('Ship.')}<span className="text-accent">✦</span></span>)}
-      </motion.div>
-    </section>
-  );
-}
-
-/** Looks for /demo.mp4 in /public. Drop your recorded video there and a "Watch" button appears. */
-function useDemoVideo() {
-  const [has, setHas] = useState(false);
-  useEffect(() => {
-    let off = false;
-    fetch('/demo.mp4', { method: 'HEAD' }).then((r) => { if (!off && r.ok && (r.headers.get('content-type') || '').startsWith('video')) setHas(true); }).catch(() => {});
-    return () => { off = true; };
-  }, []);
-  return has;
-}
-
 export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
-  const [demoBusy, setDemoBusy] = useState(false);
-  const [demoError, setDemoError] = useState('');
-  const tryDemo = async () => {
-    if (demoBusy) return;
-    setDemoBusy(true);
-    setDemoError('');
-    const problem = await onTryDemo();
-    if (problem) { setDemoError(problem); setDemoBusy(false); }
-  };
-  const { theme, setTheme } = useTheme();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [view, setView] = useState(0);
   const [open, setOpen] = useState<number | null>(0);
-  const hasVideo = useDemoVideo();
-  const [video, setVideo] = useState(false);
+  const shot = useRef<HTMLDivElement>(null), still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: shot, offset: ['start 1', 'start 0.35'] });
+  const tilt = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [-26, 0]);
+  const grow = useTransform(scrollYProgress, [0, 1], still ? [1, 1] : [0.92, 1]);
+  const tryDemo = async () => {
+    if (busy) return;
+    setBusy(true); setProblem('');
+    const p = await onTryDemo();
+    if (p) { setProblem(p); setBusy(false); }
+  };
+  // The site is always yellow and white, whatever theme the app is set to.
+  useEffect(() => {
+    const root = document.documentElement, was = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+    return () => { if (was) root.setAttribute('data-theme', was); };
+  }, []);
+  const demo = (cls: string) => <button onClick={tryDemo} disabled={busy} className={cn('btn !h-12 !rounded-xl !px-6 !text-[16px]', cls)}>{busy ? 'Opening the demo…' : 'Try the demo'}</button>;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-app text-fg">
-      <ScrollProgress />
-      <a href="#features" className="flex h-9 items-center justify-center gap-2 border-b border-line bg-fg/[0.03] text-[12.5px] text-muted transition-colors hover:text-fg">
-        <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wide text-accent">New</span>
-        Notes → tasks, and answers from all your pages <ArrowRight size={12} />
-      </a>
-
-      <header className="sticky top-0 z-40 border-b border-line bg-app/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-5">
-          <Logo />
-          <nav className="hidden items-center gap-7 text-[13.5px] text-muted md:flex" aria-label="Primary">
-            <a href="#features" className="transition-colors hover:text-fg">Features</a>
-            <a href="#how" className="transition-colors hover:text-fg">How it works</a>
-            <a href="#shipped" className="transition-colors hover:text-fg">Shipped</a>
-            <a href="#faq" className="transition-colors hover:text-fg">FAQ</a>
-            <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-fg">GitHub <ArrowUpRight size={12} /></a>
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen overflow-x-clip bg-white text-fg">
+      <header className="sticky top-0 z-40 bg-mark">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
+          <a href="/" aria-label="Dogear home"><Logo size={26} fold="#fff" /></a>
+          <nav className="hidden items-center gap-8 text-[15px] md:flex" aria-label="Primary">
+            <a href="#ask" className="hover:underline hover:underline-offset-4">Ask</a>
+            <a href="#app" className="hover:underline hover:underline-offset-4">The app</a>
+            <a href="#questions" className="hover:underline hover:underline-offset-4">Questions</a>
           </nav>
-          <div className="flex items-center gap-2">
-            <button onClick={onLogin} className="btn-ghost">Log in</button>
-            <button onClick={onGetStarted} className="btn-primary">Sign up</button>
+          <div className="flex items-center gap-1.5">
+            <button onClick={onLogin} className="btn !h-10 !text-[15px] hover:bg-black/10">Log in</button>
+            <button onClick={onGetStarted} className="btn-primary !h-10 !px-4 !text-[15px]">Sign up</button>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-line">
-          <div className="aurora pointer-events-none absolute inset-x-0 top-0 h-[640px] opacity-80" />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(var(--fg)/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--fg)/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(55%_65%_at_50%_0%,#000,transparent)]" />
-          <motion.div variants={staggerParent} initial="hidden" animate="show" className="relative mx-auto max-w-[1200px] px-5 pb-16 pt-20 text-center sm:pt-28">
-            <motion.a variants={staggerChild} href={REPO} target="_blank" rel="noreferrer" className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-fg/[0.04] py-1 pl-1 pr-3 text-[12.5px] text-muted backdrop-blur transition-colors hover:text-fg">
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-fg">Open source</span>
-              Notes in, tasks and answers out <ArrowRight size={12} />
-            </motion.a>
-            <motion.h1 variants={staggerChild} className="mx-auto max-w-[980px] text-balance text-[46px] font-semibold leading-[1.0] tracking-[-0.055em] sm:text-[84px]">
-              <SplitWords text="Where ideas become" className="text-gradient" />
-              <br />
-              <RotatingWords words={['tracked tasks.', 'clear answers.', 'shipped work.', 'launch plans.']} className="text-gradient-accent" />
-            </motion.h1>
-            <motion.p variants={staggerChild} className="mx-auto mt-6 max-w-[620px] text-balance text-[17px] leading-relaxed text-muted sm:text-[19px]">
-              Decisions and to-dos get lost in meeting notes. CogniSpace turns your notes into tracked tasks and answers questions about everything you’ve written, with links back to the source.
-            </motion.p>
-            <motion.div variants={staggerChild} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <button onClick={onGetStarted} className="btn-primary btn-shine !h-12 !rounded-full !px-7 !text-[15px]">Start building free <ArrowRight size={16} /></button>
-              <button onClick={tryDemo} disabled={demoBusy} className="btn-outline !h-12 !rounded-full !px-6 !text-[15px]">{demoBusy ? 'Opening demo…' : 'Try the demo'}</button>
-            </motion.div>
-            {demoError && <p role="alert" className="mt-4 text-[14px] text-danger">{demoError}</p>}
-            <motion.ul variants={staggerChild} className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] text-faint">
-              {['Demo needs no sign-up', 'Free during beta', 'Export or delete anytime'].map((t) => (
-                <li key={t} className="inline-flex items-center gap-1.5"><Check size={13} className="text-ok" />{t}</li>
+        <section className="bg-mark px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
+          <div className="mx-auto max-w-[1080px]">
+            <div className="grid items-end gap-7 md:grid-cols-[1.25fr_1fr] md:gap-8">
+              <h1 className="text-[60px] font-medium leading-[0.95] tracking-[-0.045em] sm:text-[92px]"><FoldText now text="Notes that" /><br /><FoldText now text="get done" delay={0.18} /></h1>
+              <div>
+                <p className="max-w-[26em] text-[18px] leading-relaxed">Fold a line in your notes and it becomes a task, with the person and the date already on it.</p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <button onClick={onGetStarted} className="btn-primary !h-12 !rounded-xl !px-6 !text-[16px]">Start free <ArrowRight size={17} /></button>
+                  {demo('border-[1.5px] border-black/80 hover:bg-black/10')}
+                </div>
+              </div>
+            </div>
+            {problem && <p role="alert" className="mt-5 rounded-xl bg-white px-4 py-3 text-[15px] text-danger">{problem}</p>}
+            <motion.div className="mt-12 origin-top [perspective:1600px] sm:mt-16" initial={{ opacity: 0, y: 70 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.35, ease: EASE }}><FoldPage /></motion.div>
+          </div>
+        </section>
+
+        <section id="ask" className="scroll-mt-16 px-5 py-24 sm:px-8 sm:py-36"><div className="mx-auto max-w-[1160px]"><AskPages /></div></section>
+
+        <section id="app" className="scroll-mt-16 bg-[#161613] px-5 py-24 text-white sm:px-8 sm:py-32">
+          <div className="mx-auto max-w-[1240px]">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="One page, start to finish." /></h2>
+              {demo('bg-mark !text-[#161613] hover:opacity-90')}
+            </div>
+            <div className="mt-10 grid gap-x-8 sm:grid-cols-3" role="tablist" aria-label="Parts of the app">
+              {VIEWS.map((v, i) => (
+                <button key={v.key} role="tab" aria-selected={view === i} onClick={() => setView(i)} className={cn('relative border-t-2 border-white/20 py-4 text-left transition-colors', view !== i && 'text-white/65 hover:text-white')}>
+                  {view === i && <motion.span layoutId="tab" className="absolute inset-x-0 -top-0.5 h-0.5 bg-mark" transition={{ type: 'spring', stiffness: 260, damping: 28 }} />}
+                  <span className="block font-display text-[21px] font-medium tracking-[-0.02em]">{v.tab}</span><span className="mt-1 block max-w-[24em] text-[15px] leading-relaxed text-white/70">{v.text}</span>
+                </button>
               ))}
-            </motion.ul>
-
-            <motion.div variants={staggerChild} id="product" className="relative mx-auto mt-16 max-w-[1080px] scroll-mt-24">
-              <div className="absolute -inset-x-10 -top-10 bottom-0 -z-10 bg-[radial-gradient(50%_60%_at_50%_30%,rgb(var(--accent)/0.28),transparent)]" />
-              <LiveDemo onPlayVideo={hasVideo ? () => setVideo(true) : undefined} />
+            </div>
+            <motion.div ref={shot} style={{ rotateX: tilt, scale: grow, transformPerspective: 1600 }} className="relative mt-6 aspect-square origin-top overflow-hidden rounded-xl bg-white sm:aspect-[1440/900]">
+              {VIEWS.map((v, i) => <img key={v.key} src={`/shots/${v.key}.webp`} width={2160} height={1350} loading="lazy" alt={`Dogear: ${v.text}`} aria-hidden={view !== i} className={cn('absolute inset-0 h-full w-full object-cover object-[55%_0] transition-opacity duration-300', view === i ? 'opacity-100' : 'opacity-0')} />)}
             </motion.div>
-          </motion.div>
-        </section>
-
-        {/* Stack strip */}
-        <section className="border-b border-line bg-fg/[0.02]">
-          <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 px-5 py-9">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">Built on a modern stack</p>
-            <div className="marquee-wrap w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-              <ul className="marquee flex gap-3">
-                {[...STACK, ...STACK, ...STACK, ...STACK].map((s, i) => <li key={i} className="card-soft inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-[14px] font-medium text-fg/80"><span className="h-1.5 w-1.5 rounded-full bg-accent" />{s}</li>)}
-              </ul>
-            </div>
           </div>
         </section>
 
-        <KineticBand />
-
-        {/* Bento */}
-        <section id="features" className="scroll-mt-20 border-b border-line">
-          <div className="mx-auto max-w-[1200px] px-5 py-24">
-            <p className="mb-4 font-mono text-[11.5px] uppercase tracking-[0.12em] text-accent">Features</p>
-            <h2 className="max-w-[640px] text-balance text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[48px]">Everything you need to think, plan and ship.</h2>
-            <FeatureBento />
+        <section className="px-5 py-24 sm:px-8 sm:py-32">
+          <div className="mx-auto max-w-[1160px]">
+            <h2 className="max-w-[12em] text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Made so you can trust it." /></h2>
+            <dl className="mt-14 grid gap-x-12 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+              {DETAILS.map(([t, d], i) => <motion.div key={t} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: EASE }}><dt className="font-display text-[21px] font-semibold tracking-[-0.02em]">{t}</dt><dd className="mt-2 text-[16px] leading-relaxed text-muted">{d}</dd></motion.div>)}
+            </dl>
           </div>
         </section>
 
-        {/* Feature story (sticky scroll) */}
-        <section className="border-b border-line"><FeatureScroll rows={ROWS} onTry={tryDemo} /></section>
-
-        {/* How it works */}
-        <section id="how" className="scroll-mt-20 border-b border-line bg-fg/[0.02]">
-          <div className="mx-auto max-w-[1200px] px-5 py-24">
-            <p className="mb-4 font-mono text-[11.5px] uppercase tracking-[0.12em] text-accent">How it works</p>
-            <h2 className="max-w-[560px] text-balance text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[48px]">From blank page to done in three steps.</h2>
-            <HowItWorks steps={STEPS} />
-          </div>
-        </section>
-
-        {/* Shipped */}
-        <section id="shipped" className="scroll-mt-20 border-b border-line">
-          <div className="mx-auto max-w-[1200px] px-5 py-24">
-            <p className="mb-4 font-mono text-[11.5px] uppercase tracking-[0.12em] text-accent">Recently shipped</p>
-            <h2 className="mb-10 max-w-[560px] text-balance text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[48px]">Small details that make it feel solid.</h2>
-            <Shipped items={SHIPPED} />
-          </div>
-        </section>
-
-        {/* Shortcuts */}
-        <section id="keyboard" className="scroll-mt-20 border-b border-line bg-fg/[0.02]">
-          <div className="mx-auto max-w-[1200px] px-5 py-24">
-            <p className="mb-4 font-mono text-[11.5px] uppercase tracking-[0.12em] text-accent">Keyboard first</p>
-            <h2 className="mb-12 max-w-[640px] text-balance text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[48px]">Learn four shortcuts. Never reach for the mouse.</h2>
-            <Shortcuts items={SHORTCUTS} />
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-b border-line">
-          <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-24 lg:grid-cols-[1fr_1.4fr]">
+        <section id="questions" className="scroll-mt-16 border-t border-line px-5 py-24 sm:px-8 sm:py-32">
+          <div className="mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-[1fr_1.4fr]">
+            <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Questions" /></h2>
             <div>
-              <p className="mb-4 font-mono text-[11.5px] uppercase tracking-[0.12em] text-accent">FAQ</p>
-              <h2 className="max-w-[360px] text-balance text-[34px] font-semibold leading-[1.05] tracking-[-0.045em] sm:text-[44px]">Straight answers.</h2>
-            </div>
-            <div className="card-soft divide-y divide-line rounded-2xl border border-line bg-surface">
-              {FAQ.map((f, i) => (
-                <div key={f.q}>
-                  <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[16px] font-medium">
-                    {f.q}
-                    <ChevronDown size={18} className={cn('shrink-0 text-faint transition-transform', open === i && 'rotate-180 text-fg')} />
-                  </button>
-                  <AnimatePresence initial={false}>{open === i && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden"><p className="px-6 pb-5 text-[14.5px] leading-relaxed text-muted">{f.a}</p></motion.div>}</AnimatePresence>
+              {FAQ.map(([q, a], i) => (
+                <div key={q} className="border-b border-line-strong first:border-t">
+                  <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-[20px] font-medium tracking-[-0.015em]">{q}<Plus size={20} className={cn('flex-none transition-transform duration-300', open === i && 'rotate-45')} /></button>
+                  <div className={cn('grid transition-[grid-template-rows] duration-300', open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}><div className="overflow-hidden" inert={open !== i}><p className="max-w-[36em] pb-6 text-[16.5px] leading-relaxed text-muted">{a}</p></div></div>
                 </div>
               ))}
             </div>
           </div>
         </section>
-
-        {/* Final CTA */}
-        <section className="px-5 pb-24 pt-8">
-          <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[32px] border border-line bg-surface px-6 py-24 text-center card-soft">
-            <div className="aurora pointer-events-none absolute inset-0 opacity-70" />
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(var(--fg)/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--fg)/0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(60%_80%_at_50%_50%,#000,transparent)]" />
-            <div className="relative">
-              <h2 className="mx-auto max-w-[760px] text-balance text-[40px] font-semibold leading-[1.02] tracking-[-0.05em] sm:text-[64px]"><span className="text-gradient">Start with a</span> <span className="text-gradient-accent">blank page.</span></h2>
-              <p className="mx-auto mt-5 max-w-[480px] text-[16px] text-muted">Create your workspace in under a minute. Free while in beta.</p>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <button onClick={onGetStarted} className="btn-primary btn-shine !h-12 !rounded-full !px-7 !text-[15px]">Create your workspace <ArrowRight size={16} /></button>
-                <a href={REPO} target="_blank" rel="noreferrer" className="btn-outline !h-12 !rounded-full !px-6 !text-[15px]"><GitBranch size={15} /> View source</a>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="border-t border-line bg-sidebar">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-[280px] text-[13.5px] leading-relaxed text-muted">The AI workspace for notes, docs and sprints. Built in public by Karthik Uppari.</p>
-            <div className="mt-5 flex items-center gap-2">
-              <a href={REPO} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg"><GitBranch size={16} /></a>
-              <a href="https://linkedin.com/in/karthik-uppari-4005a7373" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg"><span className="text-[13px] font-bold">in</span></a>
-            </div>
+      <footer className="overflow-hidden bg-mark px-5 pt-20 sm:px-8 sm:pt-28">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <p className="max-w-[11em] font-display text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Start with your next meeting." /></p>
+            <button onClick={onGetStarted} className="btn-primary !h-12 !rounded-xl !px-6 !text-[16px]">Start free <ArrowRight size={17} /></button>
           </div>
-          {([
-            ['Product', [['Features', '#features'], ['How it works', '#how'], ['Shipped', '#shipped'], ['Shortcuts', '#keyboard']]],
-            ['Resources', [['Source code', REPO], ['Report an issue', REPO + '/issues'], ['Changelog', REPO + '/pulls'], ['FAQ', '#faq']]],
-            ['Project', [['MIT license', REPO + '/blob/main/LICENSE'], ['README', REPO + '#readme'], ['Author', 'https://github.com/karthik1122-code']]],
-          ] as [string, [string, string][]][]).map(([h, links]) => (
-            <div key={h}>
-              <h4 className="mb-4 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-fg">{h}</h4>
-              <ul className="space-y-2.5 text-[13.5px] text-muted">
-                {links.map(([l, href]) => (
-                  <li key={l}><a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} className="transition-colors hover:text-fg">{l}</a></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div aria-hidden className="pointer-events-none select-none overflow-hidden px-5 text-center text-[clamp(72px,17vw,250px)] font-semibold leading-[0.82] tracking-[-0.07em] text-outline [mask-image:linear-gradient(#000_20%,transparent_95%)]">CogniSpace</div>
-        <div className="border-t border-line">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-5 py-6 text-[12.5px] text-faint">
-            <span>© {new Date().getFullYear()} CogniSpace. Released under the MIT license.</span>
-            <div className="flex items-center gap-1 rounded-full border border-line p-0.5" role="radiogroup" aria-label="Theme">
-              {([['light', Sun], ['dark', Moon]] as const).map(([k, Icon]) => (
-                <button key={k} role="radio" aria-checked={theme === k} aria-label={`${k} theme`} onClick={() => setTheme(k)} className={cn('grid h-7 w-7 place-items-center rounded-full', theme === k ? 'bg-fg/10 text-fg' : 'hover:text-fg')}>
-                  <Icon size={13} />
-                </button>
-              ))}
-            </div>
+          <div className="mt-16 flex flex-wrap justify-between gap-4 border-t border-black/25 py-6 text-[15px]">
+            <span>Dogear, by Karthik Uppari. MIT licence.</span>
+            <span className="flex gap-6"><a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">Code <ArrowUpRight size={14} /></a><button onClick={onLogin} className="hover:underline">Log in</button><a href="#questions" className="hover:underline">Questions</a></span>
           </div>
+          <div className="mt-6 h-[22.500vw] whitespace-nowrap text-center font-display text-[27.500vw] font-medium leading-[0.85] tracking-[-0.05em]" aria-hidden><FoldText text="Dogear" by="letter" /></div>
         </div>
       </footer>
-
-      <AnimatePresence>
-        {video && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-5 backdrop-blur-sm" onClick={() => setVideo(false)} role="dialog" aria-modal="true" aria-label="Product demo video">
-            <button aria-label="Close video" className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"><X size={18} /></button>
-            <motion.video initial={{ scale: 0.94 }} animate={{ scale: 1 }} src="/demo.mp4" controls autoPlay playsInline className="max-h-[85vh] w-full max-w-[1100px] rounded-2xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }
-
-export default LandingPage;

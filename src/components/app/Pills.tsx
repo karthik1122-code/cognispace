@@ -2,18 +2,29 @@ import { Check } from 'lucide-react';
 import { Popover, MenuItem } from '../ui/Popover';
 import { cn } from '../../lib/cn';
 import { PRIORITIES, STATUSES, type Priority, type Status } from '../../lib/types';
-import { PRIORITY_STYLE, STATUS_STYLE } from '../../lib/taskStyles';
+import { PRIORITY_STYLE } from '../../lib/taskStyles';
 
-/** `compact` shows only the coloured dot (used on board cards, where the column already names the status). */
+/** A small dial that fills as work moves along, so status never depends on colour alone. */
+export function StatusIcon({ status, size = 13 }: { status: Status; size?: number }) {
+  if (status === 'Done') return <svg width={size} height={size} viewBox="0 0 14 14" className="flex-none text-ok" aria-hidden><circle cx="7" cy="7" r="7" fill="currentColor" /><path d="m4.2 7.2 2 2 3.7-4.1" fill="none" stroke="rgb(var(--surface))" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  const part = status === 'In Progress' ? 0.5 : status === 'In Review' ? 0.78 : 0;
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" className="flex-none" aria-hidden>
+      <circle cx="7" cy="7" r="6.1" fill={part ? 'rgb(var(--mark))' : 'none'} fillOpacity={0.35} stroke="rgb(var(--fg))" strokeOpacity={part ? 0.85 : 0.45} strokeWidth="1.4" strokeDasharray={part ? undefined : '2.2 1.6'} />
+      {part > 0 && <circle cx="7" cy="7" r="2" fill="none" stroke="rgb(var(--fg))" strokeWidth="4" strokeDasharray={`${part * 12.566} 12.566`} transform="rotate(-90 7 7)" />}
+    </svg>
+  );
+}
+
+/** `compact` shows only the dial (used on board cards, where the column already names the status). */
 export function StatusPill({ value, onChange, compact = false }: { value: Status; onChange: (s: Status) => void; compact?: boolean }) {
-  const s = STATUS_STYLE[value];
   return (
     <Popover trigger={({ toggle }) => (
-      <button onClick={toggle} aria-label={`Status: ${value}. Change status`} className={cn('pill hover:bg-fg/[0.07]', compact && '!px-2')}><span className={cn('h-2 w-2 rounded-full', s.dot)} />{!compact && value}</button>
+      <button onClick={toggle} aria-label={`Status: ${value}. Change status`} className={cn('pill hover:bg-fg/[0.07]', compact && '!px-2')}><StatusIcon status={value} />{!compact && value}</button>
     )}>
       {(close) => STATUSES.map((st) => (
         <MenuItem key={st} active={st === value} onClick={() => { onChange(st); close(); }}>
-          <span className={cn('h-2 w-2 rounded-full', STATUS_STYLE[st].dot)} />
+          <StatusIcon status={st} />
           <span className="flex-1">{st}</span>
           {st === value && <Check size={13} />}
         </MenuItem>
@@ -41,12 +52,10 @@ export function PriorityPill({ value, onChange }: { value: Priority; onChange: (
 
 export function Avatar({ name, size = 24 }: { name: string; size?: number }) {
   const initials = name.split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase() || '?';
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
   return (
     <span
-      className="grid flex-none place-items-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(135deg, hsl(${hash} 70% 55%), hsl(${(hash + 40) % 360} 70% 42%))` }}
+      className="grid flex-none place-items-center rounded-full bg-fg/10 font-semibold text-fg"
+      style={{ width: size, height: size, fontSize: size * 0.42 }}
       aria-hidden
     >
       {initials}

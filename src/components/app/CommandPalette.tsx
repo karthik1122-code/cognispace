@@ -99,12 +99,12 @@ function PalettePanel({ onClose, docs, actions, onOpenDoc }: Props) {
             lastKind = row.kind;
             return (
               <div key={row.kind === 'action' ? row.action.id : row.doc.id}>
-                {header && <div className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-faint">{header}</div>}
+                {header && <div className="px-3 pb-1 pt-2 text-[12px] font-medium text-faint">{header}</div>}
                 <button
                   data-i={idx}
                   onMouseMove={() => setI(idx)}
                   onClick={() => choose(row)}
-                  className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left', idx === i ? 'bg-accent/12' : '')}
+                  className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left', idx === i ? 'bg-mark/40' : '')}
                 >
                   <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-line bg-fg/[0.03] text-muted">
                     {row.kind === 'action' ? row.action.icon : <span className="text-[14px]">{row.doc.icon || <FileText size={14} />}</span>}

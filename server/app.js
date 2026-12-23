@@ -28,7 +28,7 @@ export function createApp({ serveFrontend = true } = {}) {
   // Public health check: 200 only when the database is connected, so the host can restart a broken instance.
   app.get("/health", (_req, res) => {
     const ready = isDatabaseReady();
-    res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "starting", app: "CogniSpace" });
+    res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "starting", app: "Dogear" });
   });
 
   // The all-in-one deploy also serves the built React app.
