@@ -1,8 +1,8 @@
 <div align="center">
 
-# CogniSpace
+# Dogear
 
-**Your notes, turned into tracked tasks and answers.** A fast workspace with a block editor, a sprint board and an AI Copilot that finds the action items in your notes and answers questions across every page, with sources.
+**Notes that get done.** Fold a line in your notes and it becomes a task, with the person and the date already on it. Ask a question and see the line where you decided it.
 
 [Live demo](https://cognispace-sigma.vercel.app) · [API health](https://cognispace-h5c9.onrender.com/health)
 
@@ -14,7 +14,7 @@
 
 Teams decide things in their notes, then lose them. A meeting ends with "Priya will redesign onboarding by Friday", but that line never reaches the task board, and a week later nobody can find what was agreed or where.
 
-Notes apps hold the words, task boards hold the work, and a chatbot in a third tab knows neither. CogniSpace connects them:
+Notes apps hold the words, task boards hold the work, and a chatbot in a third tab knows neither. Dogear connects them:
 
 1. **Notes → tasks.** Copilot reads a page and finds the action items, including who and by when. You tick the ones you want and they land on the sprint board, each linked back to the page it came from.
 2. **Ask your workspace.** Ask "When is the beta launch?" and get an answer drawn from all your pages, with numbered sources you can click. If nothing in your notes answers it, it says so instead of guessing.
@@ -23,14 +23,15 @@ It is built for students and small teams, and it is built to be trusted: your wr
 
 ![Landing page](docs/landing.png)
 
-![Animated product demo: write, Copilot, board, history](docs/live-demo.png)
+![The board, with each task linked to its page](docs/board.png)
 
 ## Features
 
 | Area | What you get |
 | --- | --- |
-| **Home** | Greeting, workspace stats, recent pages, in-flight tasks, first-run checklist |
+| **Home** | Ask box, your pages as sheets (a folded corner means open tasks), open tasks you can tick off, first-run steps |
 | **Editor** | TipTap block editor: headings, to-dos, toggles, quotes, code, dividers. `/` menu with keyboard navigation and filtering. Selection toolbar |
+| **Fold a line** | Point at a line and press Fold, or press `⌘↵`. The owner and date are read from the line, no AI needed. The line stays marked while its task is open, and is struck through when the task is done |
 | **Notes → tasks** | "Create tasks" on any page finds its action items: open to-dos (always, no AI needed, with the owner and deadline read from the line) plus items Gemini finds in the prose. Review and edit them, then add them to the Backlog. Cards link back to the page; the page shows how many of its tasks are on the board; items already added are marked |
 | **Ask your workspace** | Questions across every page. BM25 search over page passages picks the sources, then Gemini answers only from them with `[1]` citations that open the page. No match means no AI call and an honest "I couldn't find that". Without AI it still shows the best matching lines |
 | **Copilot** | Gemini streaming over SSE. Improve / summarize a selection, or ask about the open page. Review, insert, undo. Stop button. Fails fast with a clear reason and falls back to a lighter model; `GET /api/ai/status` shows whether it works |
@@ -43,7 +44,7 @@ It is built for students and small teams, and it is built to be trusted: your wr
 | **Command palette** | `⌘K` searches page titles and content and runs commands |
 | **UX** | Dark / light themes, responsive layout, `prefers-reduced-motion` respected |
 
-Shortcuts: `⌘K` palette · `/` blocks · `⌘J` Copilot · `⌘B` sidebar.
+Shortcuts: `⌘↵` fold a line · `⌘K` palette · `/` blocks · `⌘J` Copilot · `⌘B` sidebar.
 
 ## Architecture
 
@@ -61,6 +62,7 @@ React 19 + Vite + Tailwind  ──HTTPS──▶  Express 5 API  ──▶  Mong
 * **AI** output is sanitized with an allowlist sanitizer before it is rendered or inserted.
 * **Ask your workspace** splits each page into passages under their headings, ranks them with BM25 (title and heading count as part of the passage, at most two passages per page), and only calls Gemini when the best passage covers at least half of the question's words. Sources are sent first over SSE, then the answer.
 * **Notes → tasks** asks Gemini for JSON that matches a schema (title, assignee, due, priority) and merges it with the page's unchecked to-dos, dropping near-duplicates. Creating tasks checks that the page is yours; each task stores the page id.
+* **Shared logic:** `shared/` holds the owner-and-date reader and the page search. The API and the two live demos on the site run the same files.
 * **Validation:** every write is checked by a zod schema in `server/schemas.js` before it reaches MongoDB; unknown fields are dropped.
 * **Pages** can be nested. Deleting a page deletes its sub-pages, and a page cannot be moved under its own child.
 * **Rate limits:** global, auth (20 / 15 min) and AI (10 / min and `AI_DAILY_LIMIT` per user per day).

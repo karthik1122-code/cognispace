@@ -82,7 +82,7 @@ export function CopilotPanel(p: Props) {
   return (
     <aside className="flex h-full w-[360px] flex-none animate-fade-up flex-col border-l border-line bg-sidebar max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-[90] max-lg:w-[min(380px,100%)] max-lg:shadow-pop" aria-label="AI Copilot">
       <header className="flex h-12 flex-none items-center gap-2 border-b border-line px-4">
-        <span className="grid h-6 w-6 place-items-center rounded-md bg-accent/15 text-accent"><Sparkles size={14} /></span>
+        <span className="grid h-6 w-6 place-items-center rounded-md bg-mark text-[#161613]"><Sparkles size={14} /></span>
         <span className="text-[14px] font-semibold">Copilot</span>
         <button onClick={p.onClose} aria-label="Close Copilot" className="btn-ghost ml-auto h-7 w-7 !px-0"><X size={15} /></button>
       </header>
@@ -115,7 +115,7 @@ export function CopilotPanel(p: Props) {
             <div className="space-y-1.5">
               {(isWorkspace ? WORKSPACE_SUGGESTIONS : SUGGESTIONS).map((s) => (
                 <button key={s} onClick={() => p.onRun(s)} className="flex w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-[13px] text-muted transition hover:border-accent/40 hover:bg-accent/5 hover:text-fg">
-                  <Sparkles size={13} className="flex-none text-accent" /> {s}
+                  {s}
                 </button>
               ))}
             </div>

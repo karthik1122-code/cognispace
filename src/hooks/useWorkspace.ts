@@ -27,11 +27,11 @@ export const TEMPLATES: DocTemplate[] = [
 ];
 
 const COVERS = [
-  'linear-gradient(120deg,#312e81,#6d28d9 55%,#c026d3)',
-  'linear-gradient(120deg,#0c4a6e,#0e7490 55%,#10b981)',
-  'linear-gradient(120deg,#7c2d12,#be123c 55%,#f59e0b)',
-  'linear-gradient(120deg,#18181b,#3f3f46 55%,#71717a)',
-  'linear-gradient(120deg,#1e3a8a,#4338ca 55%,#38bdf8)',
+  'linear-gradient(#ffdf3d,#ffdf3d)',
+  'linear-gradient(#cfe3ff,#cfe3ff)',
+  'linear-gradient(#ffd0dc,#ffd0dc)',
+  'linear-gradient(#cdeed3,#cdeed3)',
+  'linear-gradient(#2a2a26,#2a2a26)',
 ];
 
 interface Options {

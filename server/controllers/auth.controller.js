@@ -45,6 +45,6 @@ export async function deleteAccount(req, res) {
 
 export async function exportData(req, res) {
   const data = await auth.exportData(req.userId);
-  res.setHeader("Content-Disposition", 'attachment; filename="cognispace-export.json"');
+  res.setHeader("Content-Disposition", 'attachment; filename="dogear-export.json"');
   res.json(data);
 }

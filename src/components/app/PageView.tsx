@@ -8,11 +8,11 @@ import { plainText, timeAgo, type Doc } from '../../lib/types';
 
 const EMOJI = ['📝', '🚀', '🧠', '📋', '💡', '⚡', '📊', '🛠️', '🎯', '🔒', '🎨', '🌟', '📚', '🔮', '✨', '🧪', '🗺️', '📅', '🔥', '🌱', '🏁', '💬', '📌', '🧩'];
 const COVERS = [
-  'linear-gradient(120deg,#312e81,#6d28d9 55%,#c026d3)',
-  'linear-gradient(120deg,#0c4a6e,#0e7490 55%,#10b981)',
-  'linear-gradient(120deg,#7c2d12,#be123c 55%,#f59e0b)',
-  'linear-gradient(120deg,#18181b,#3f3f46 55%,#71717a)',
-  'linear-gradient(120deg,#1e3a8a,#4338ca 55%,#38bdf8)',
+  'linear-gradient(#ffdf3d,#ffdf3d)',
+  'linear-gradient(#cfe3ff,#cfe3ff)',
+  'linear-gradient(#ffd0dc,#ffd0dc)',
+  'linear-gradient(#cdeed3,#cdeed3)',
+  'linear-gradient(#2a2a26,#2a2a26)',
 ];
 
 interface Props {
@@ -25,9 +25,11 @@ interface Props {
   linkedTaskCount?: number;
   onOpenTasks?: () => void;
   onCreateTasks?: () => void;
+  foldState?: (text: string) => 'open' | 'done' | null;
+  onFold?: (text: string) => void;
 }
 
-export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linkedTaskCount = 0, onOpenTasks, onCreateTasks }: Props) {
+export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linkedTaskCount = 0, onOpenTasks, onCreateTasks, foldState, onFold }: Props) {
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const [tag, setTag] = useState('');
   const words = useMemo(() => { const t = plainText(doc.content); return t ? t.split(' ').length : 0; }, [doc.content]);
@@ -51,7 +53,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
   return (
     <div className="h-full overflow-y-auto" data-page-scroll>
       {doc.cover ? (
-        <div className="group relative h-[168px] w-full" style={{ background: doc.cover }}>
+        <div className="group relative h-[132px] w-full" style={{ background: doc.cover }}>
           <div className="reveal-on-hover absolute bottom-3 right-4 flex gap-2">
             <Popover align="right" trigger={({ toggle }) => <button onClick={toggle} className="btn-outline !bg-black/40 !text-white backdrop-blur">Change cover</button>}>
               {(close) => (
@@ -68,9 +70,9 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
       )}
 
       <div className="mx-auto w-full max-w-[740px] px-6 pb-40 sm:px-10">
-        <div className={cn('relative', doc.cover ? '-mt-8' : 'mt-2')}>
+        <div className={cn('relative', doc.cover ? '-mt-9' : 'mt-2')}>
           <Popover trigger={({ toggle }) => (
-            <button onClick={toggle} aria-label="Change icon" className="grid h-[68px] w-[68px] place-items-center rounded-2xl border border-line bg-elevated text-[40px] shadow-pop transition hover:scale-[1.03]">
+            <button onClick={toggle} aria-label="Change icon" className="grid h-[68px] w-[68px] place-items-center rounded-xl text-[46px] transition hover:bg-fg/[0.06]">
               {doc.icon || '📄'}
             </button>
           )}>
@@ -94,7 +96,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector<HTMLElement>('.doc-editor')?.focus(); } }}
           placeholder="Untitled"
           aria-label="Page title"
-          className="mt-3 w-full resize-none overflow-hidden bg-transparent text-[40px] font-bold leading-[1.15] tracking-[-0.035em] outline-none placeholder:text-faint/60"
+          className="mt-3 w-full resize-none overflow-hidden bg-transparent font-display text-[42px] font-semibold leading-[1.1] tracking-[-0.025em] outline-none placeholder:text-faint/60"
         />
 
         <div className="mb-8 mt-2 flex flex-wrap items-center gap-2">
@@ -111,7 +113,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
             <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Add tag" aria-label="Add tag" className="h-[22px] w-[84px] rounded-md bg-transparent pl-6 text-[11.5px] outline-none placeholder:text-faint focus:bg-fg/[0.05]" />
           </form>
           {linkedTaskCount > 0 ? (
-            <button onClick={onOpenTasks} className="pill hover:border-accent/40 hover:text-fg" title="Open the sprint board">
+            <button onClick={onOpenTasks} className="pill !border-transparent !bg-mark !text-[#161613]" title="Open the sprint board">
               <KanbanSquare size={11} /> {linkedTaskCount} {linkedTaskCount === 1 ? 'task' : 'tasks'} on the board
             </button>
           ) : onCreateTasks && words >= 3 ? (
@@ -122,7 +124,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
           <span className="ml-auto flex items-center gap-1.5 text-[12px] text-faint">{words} words · edited {timeAgo(doc.updatedAt) || 'just now'}</span>
         </div>
 
-        <Editor key={editorKey} initialContent={doc.content} onChange={(content) => onPatch({ content })} onAskAI={onAskAI} onSlashUsed={onSlashUsed} />
+        <Editor key={editorKey} initialContent={doc.content} onChange={(content) => onPatch({ content })} onAskAI={onAskAI} onSlashUsed={onSlashUsed} foldState={foldState} onFold={onFold} />
       </div>
     </div>
   );

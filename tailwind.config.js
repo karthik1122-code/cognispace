@@ -7,8 +7,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Geist', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-        mono: ['"Geist Mono"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['"Funnel Sans Variable"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        display: ['"Funnel Display Variable"', '"Funnel Sans Variable"', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         app: v('bg'),
@@ -19,6 +20,7 @@ export default {
         muted: v('muted'),
         faint: v('faint'),
         accent: { DEFAULT: v('accent'), fg: v('accent-fg') },
+        mark: v('mark'),
         ok: v('ok'),
         warn: v('warn'),
         danger: v('danger'),
@@ -28,7 +30,6 @@ export default {
       borderRadius: { xl: '12px', '2xl': '16px' },
       boxShadow: {
         pop: '0 0 0 1px rgb(var(--fg) / 0.08), 0 16px 48px -8px rgb(0 0 0 / 0.45)',
-        glow: '0 0 0 1px rgb(var(--accent) / 0.5), 0 8px 32px -6px rgb(var(--accent) / 0.55)',
       },
       keyframes: {
         'fade-up': { '0%': { opacity: '0', transform: 'translateY(6px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },

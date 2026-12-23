@@ -123,9 +123,9 @@ function MainApp() {
   return (
     <Suspense fallback={loading}>
     <AnimatePresence mode="wait" initial={false}>
-      {view === 'landing' && <Fade k="landing"><LandingPage onGetStarted={() => { setAuthMode('signup'); setView('auth'); }} onLogin={() => { setAuthMode('login'); setView('auth'); }} onTryDemo={tryDemo} /></Fade>}
-      {view === 'auth' && <Fade k="auth"><AuthPage initialMode={authMode} onLoginSuccess={(u) => { setUser(u); setView('app'); }} onBackToLanding={() => setView('landing')} /></Fade>}
-      {view === 'app' && <Fade k="app"><Workspace user={user} onLogout={logout} onBackToLanding={() => setView('landing')} /></Fade>}
+      {view === 'landing' && <Fade key="landing" k="landing"><LandingPage onGetStarted={() => { setAuthMode('signup'); setView('auth'); }} onLogin={() => { setAuthMode('login'); setView('auth'); }} onTryDemo={tryDemo} /></Fade>}
+      {view === 'auth' && <Fade key="auth" k="auth"><AuthPage initialMode={authMode} onLoginSuccess={(u) => { setUser(u); setView('app'); }} onBackToLanding={() => setView('landing')} /></Fade>}
+      {view === 'app' && <Fade key="app" k="app"><Workspace user={user} onLogout={logout} onBackToLanding={() => setView('landing')} /></Fade>}
       {view === 'app' && user?.demo && (
         <div role="status" className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100%-32px)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-line-strong bg-elevated px-4 py-2 text-[13px] text-muted shadow-pop">
           <span>Demo workspace: edit anything, it's deleted after 24 hours.</span>

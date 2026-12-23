@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, Check, Download, Link2, FilePlus2, History, Home, KanbanSquare, Menu, Moon, MoreHorizontal, PanelLeft, RefreshCw, Search, Settings, Sparkles, Star, Sun, Trash2, WifiOff,
   ListChecks,
@@ -25,6 +25,7 @@ import { useOnboarding } from '../../hooks/useOnboarding';
 import { sanitizeHtml } from '../../utils/sanitize';
 import { cn } from '../../lib/cn';
 import { plainText, type AuthUser } from '../../lib/types';
+import { readOwnerAndDue } from '../../../shared/actionItems.js';
 import type { SyncState } from '../../hooks/useDocSync';
 
 interface Props {
@@ -86,6 +87,27 @@ function WorkspaceInner({ user, onLogout, onBackToLanding }: Props) {
 
   const { active, docs } = ws;
   const linkedTaskCount = useMemo(() => (active ? ws.tasks.filter((t) => t.documentId === active.id).length : 0), [ws.tasks, active]);
+  // Lines on this page that already have a task, and whether that task is done.
+  const foldState = useCallback((text: string) => {
+    const t = ws.tasks.find((x) => x.documentId === active?.id && x.name === text);
+    return t ? (t.status === 'Done' ? 'done' : 'open') : null;
+  }, [ws.tasks, active?.id]);
+  const folding = useRef(new Set<string>());
+  const foldLine = async (text: string) => {
+    if (!active) return;
+    if (foldState(text)) { setView('tasks'); return; }
+    const id = `${active.id} ${text}`;
+    if (folding.current.has(id)) return;
+    folding.current.add(id);
+    try {
+      const { assignee, due } = readOwnerAndDue(text);
+      const [made] = await ws.createTasksFromPage(active.id, [{ title: text, assignee, due, priority: 'Medium', source: 'todo', exists: false }]);
+      onboarding.mark('task');
+      toast(`Added to the board${assignee ? ` for ${assignee}` : ''}${due ? `, due ${due}` : ''}`, { actionLabel: 'Undo', onAction: () => void ws.deleteTask(made.id), ms: 6000 });
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not add the task.', { tone: 'error' });
+    } finally { folding.current.delete(id); }
+  };
   const editorKey = `${active?.id ?? 'none'}-${nonce}`;
 
   // ── Actions ───────────────────────────────────────────────────────────
@@ -260,7 +282,7 @@ function WorkspaceInner({ user, onLogout, onBackToLanding }: Props) {
             <button
               onClick={() => (copilotOpen ? setCopilotOpen(false) : openCopilot())}
               aria-pressed={copilotOpen}
-              className={cn('btn h-8 gap-1.5', copilotOpen ? 'bg-accent/15 text-accent' : 'btn-outline')}
+              className={cn('btn h-8 gap-1.5', copilotOpen ? 'bg-mark text-[#161613]' : 'btn-outline')}
             >
               <Sparkles size={14} /> <span className="hidden sm:inline">Copilot</span>
             </button>
@@ -306,7 +328,7 @@ function WorkspaceInner({ user, onLogout, onBackToLanding }: Props) {
                 onNewDoc={(t) => void newDoc(t)}
                 onOpenTasks={() => setView('tasks')}
                 onOpenCopilot={() => openCopilot()}
-                onOpenPalette={() => { setPaletteOpen(true); onboarding.mark('palette'); }}
+                onUpdateTask={(id, p) => void ws.updateTask(id, p)}
               />
             ) : view === 'tasks' ? (
               <TasksView
@@ -334,6 +356,8 @@ function WorkspaceInner({ user, onLogout, onBackToLanding }: Props) {
                 linkedTaskCount={linkedTaskCount}
                 onOpenTasks={() => setView('tasks')}
                 onCreateTasks={() => setTasksFromPageOpen(true)}
+                foldState={foldState}
+                onFold={(t) => void foldLine(t)}
               />
             ) : (
               <EmptyState

@@ -68,7 +68,7 @@ export async function requestPasswordReset(email) {
   try {
     await sendEmail({
       to: user.email,
-      subject: "Reset your CogniSpace password",
+      subject: "Reset your Dogear password",
       text: `Hi ${user.name},\n\nUse this link to choose a new password. It works for 30 minutes and only once:\n${APP_URL}/?reset=${token}\n\nIf you did not ask for this, ignore this email; your password stays the same.`,
     });
   } catch (err) {

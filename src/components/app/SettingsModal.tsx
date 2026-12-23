@@ -37,7 +37,7 @@ export function SettingsModal({ user, theme, onTheme, getHeaders, onClose, onAcc
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'cognispace-export.json';
+      a.download = 'dogear-export.json';
       a.click();
       URL.revokeObjectURL(url);
       onToast('Export downloaded');

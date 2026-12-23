@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { staggerChild, staggerParent } from '../components/ui/variants';
-import { ArrowLeft, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { apiUrl } from '../utils/api';
 import { Logo } from '../components/landing/Logo';
-import { ProductShot } from '../components/landing/ProductShot';
+import { FoldedNote } from '../components/landing/FoldedNote';
 import { cn } from '../lib/cn';
 import type { AuthUser } from '../lib/types';
 
@@ -78,8 +78,8 @@ export function AuthPage({ initialMode = 'login', onLoginSuccess, onBackToLandin
         </div>
 
         <motion.div key={mode} variants={staggerParent} initial="hidden" animate="show" className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-12">
-          <motion.h1 variants={staggerChild} className="text-[30px] font-bold tracking-[-0.035em]">{isForgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your workspace'}</motion.h1>
-          <motion.p variants={staggerChild} className="mb-8 mt-2 text-[14px] text-muted">{isForgot ? 'Enter your email and we will send you a link to choose a new password.' : isLogin ? 'Log in to pick up where you left off.' : 'Start writing and planning in under a minute.'}</motion.p>
+          <motion.h1 variants={staggerChild} className="text-[34px] font-semibold tracking-[-0.03em]">{isForgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your workspace'}</motion.h1>
+          <motion.p variants={staggerChild} className="mb-8 mt-2 text-[14px] text-muted">{isForgot ? 'Enter your email and we will send you a link to choose a new password.' : isLogin ? 'Log in to pick up where you left off.' : 'Your first page is ready as soon as you sign up.'}</motion.p>
 
           <motion.form variants={staggerChild} onSubmit={submit} noValidate className="space-y-4">
             {mode === 'signup' && (
@@ -117,7 +117,7 @@ export function AuthPage({ initialMode = 'login', onLoginSuccess, onBackToLandin
           </motion.form>
 
           <motion.p variants={staggerChild} className="mt-6 text-center text-[13.5px] text-muted">
-            {isLogin ? 'New to CogniSpace?' : isForgot ? 'Remembered it?' : 'Already have an account?'}{' '}
+            {isLogin ? 'New to Dogear?' : isForgot ? 'Remembered it?' : 'Already have an account?'}{' '}
             <button onClick={() => { setMode(isLogin ? 'signup' : 'login'); setError(''); setSent(''); setTouched({}); }} className="font-medium text-accent hover:underline">
               {isLogin ? 'Create an account' : 'Log in'}
             </button>
@@ -125,18 +125,10 @@ export function AuthPage({ initialMode = 'login', onLoginSuccess, onBackToLandin
         </motion.div>
       </div>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-sidebar lg:block" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_70%_20%,rgb(var(--accent)/0.22),transparent)]" />
-        <div className="relative flex h-full flex-col justify-center gap-10 p-12">
-          <div className="max-w-[420px]">
-            <h2 className="text-gradient text-[32px] font-bold leading-tight tracking-[-0.035em]">Write it. Plan it. <span className="text-gradient-accent">Ship it.</span></h2>
-            <ul className="mt-5 space-y-2.5 text-[14px] text-muted">
-              {['Block editor with “/” commands', 'Copilot that edits the page you’re on', 'Sprint board and version history'].map((t) => (
-                <li key={t} className="flex items-center gap-2.5"><span className="grid h-5 w-5 place-items-center rounded-full bg-accent/15 text-accent"><Check size={12} /></span>{t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="-mr-24 origin-left scale-[0.9]"><ProductShot /></div>
+      <aside className="relative hidden place-items-center overflow-hidden bg-[#ffdf3d] text-[#161613] lg:grid" aria-hidden>
+        <div className="w-full max-w-[600px] p-12">
+          <p className="font-display text-[56px] font-medium leading-[1.02] tracking-[-0.035em]">Fold the lines that matter. Come back when they’re done.</p>
+          <div className="mt-14 max-w-[440px] rotate-[-2deg]"><FoldedNote /></div>
         </div>
       </aside>
     </div>

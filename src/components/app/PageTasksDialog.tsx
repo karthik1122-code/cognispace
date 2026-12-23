@@ -59,7 +59,7 @@ export function PageTasksDialog({ title, load, create, onDone, onClose }: Props)
     <div className="fixed inset-0 z-[140] grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={onClose} role="presentation">
       <div role="dialog" aria-modal="true" aria-label="Create tasks from page" onMouseDown={(e) => e.stopPropagation()} className="flex max-h-[min(640px,92vh)] w-[min(560px,100%)] animate-pop-in flex-col rounded-2xl border border-line-strong bg-elevated shadow-pop">
         <header className="flex flex-none items-start gap-3 border-b border-line px-5 py-3.5">
-          <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-lg bg-accent/15 text-accent"><ListChecks size={16} /></span>
+          <span className="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-lg bg-mark text-[#161613]"><ListChecks size={16} /></span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[15px] font-semibold">Create tasks from this page</h2>
             <p className="truncate text-[12.5px] text-muted">Action items in “{title || 'Untitled'}”. Each task links back here.</p>
@@ -92,7 +92,7 @@ export function PageTasksDialog({ title, load, create, onDone, onClose }: Props)
           {rows !== null && rows.length > 0 && (
             <ul className="space-y-2">
               {rows.map((r, i) => (
-                <li key={i} className={cn('flex gap-3 rounded-xl border p-3 transition', r.exists ? 'border-line opacity-60' : r.picked ? 'border-accent/40 bg-accent/[0.04]' : 'border-line')}>
+                <li key={i} className={cn('flex gap-3 rounded-xl border p-3 transition', r.exists ? 'border-line opacity-60' : r.picked ? 'border-line-strong bg-mark/15' : 'border-line')}>
                   <input
                     type="checkbox"
                     checked={r.picked && !r.exists}

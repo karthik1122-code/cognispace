@@ -18,7 +18,7 @@ export interface StreamAiToEditorParams {
 export async function streamAiToEditor({
   prompt,
   selectedText = '',
-  documentTitle = 'CogniSpace Document',
+  documentTitle = 'Dogear Document',
   mode = 'transform',
   signal,
   onChunk,

@@ -7,7 +7,7 @@ const app = createApp();
 try {
   const kind = await connectDatabase();
   const server = app.listen(PORT, () => {
-    console.log(`CogniSpace API on http://localhost:${PORT} (database: ${kind === "memory" ? "embedded" : "MongoDB"}${MONGO_URI ? "" : ", no MONGODB_URI set"})`);
+    console.log(`Dogear API on http://localhost:${PORT} (database: ${kind === "memory" ? "embedded" : "MongoDB"}${MONGO_URI ? "" : ", no MONGODB_URI set"})`);
   });
 
   // On shutdown, finish open requests, then close the database cleanly.
