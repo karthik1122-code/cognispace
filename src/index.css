@@ -172,3 +172,6 @@
   @keyframes fold-in { from { --f: 0px; } }
 }
 @media (min-width: 1800px) { .wide { zoom: 1.14; } }
+@media (min-width: 1600px) and (min-height: 820px) { .fit { zoom: 1.14; } .fit .bigmark { font-size: calc(25.4vw / 1.14); height: calc(20.8vw / 1.14); } }
+@media (min-width: 1840px) and (min-height: 900px) { .fit { zoom: 1.28; } .fit .bigmark { font-size: calc(25.4vw / 1.28); height: calc(20.8vw / 1.28); } }
+@media (min-width: 2300px) and (min-height: 1150px) { .fit { zoom: 1.55; } .fit .bigmark { font-size: calc(25.4vw / 1.55); height: calc(20.8vw / 1.55); } }
