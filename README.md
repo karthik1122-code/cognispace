@@ -98,6 +98,16 @@ CI (`.github/workflows/ci.yml`) runs lint, type check and build, the API tests a
 | `GEMINI_FALLBACK_MODEL` | no | Tried if the main model keeps answering 503 or 429 (each model gets 3 attempts) |
 | `AI_DAILY_LIMIT` | no | Per-user AI requests per day (default 60) |
 
+## Staying up
+
+- **A sleeping server.** Free hosting sleeps when idle. The landing page shows at once, and pressing "Try the demo" says the server is waking and opens the workspace by itself when it's ready.
+- **Passwords.** Checked with scrypt on worker threads, so one sign-in doesn't hold up everyone else. Older bcrypt accounts still work and move over at their next sign-in.
+- **Guessing.** Eight wrong tries from one address lock that pair for 15 minutes, and sixty from anywhere lock the email. The counts live in MongoDB.
+- **The database going away.** Requests get `503` with `retry-after`, and the server carries on when it returns.
+- **Scripts.** The content security policy allows only the app's own files, so an injected script can't run.
+
+`server/tests/steady.test.js` checks each of these except the first, which has to be seen in a browser.
+
 ## Deploy
 
 * **API → Render:** `render.yaml` builds with `npm ci --omit=dev` and starts `node server/server.js`. Set `MONGODB_URI`, `GEMINI_API_KEY` and `CORS_ORIGINS` in the dashboard. For password-reset email, also set `RESEND_API_KEY`, `EMAIL_FROM` (a sender on a domain verified in Resend) and `APP_URL`.

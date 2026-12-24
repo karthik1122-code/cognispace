@@ -10,7 +10,7 @@ let memoryServer = null;
 export async function connectDatabase() {
   if (MONGO_URI) {
     try {
-      await mongoose.connect(MONGO_URI);
+      await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 20 });
       console.log("Connected to MongoDB.");
       return "atlas";
     } catch (err) {

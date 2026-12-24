@@ -5,6 +5,7 @@ import { AskPages } from '../components/landing/AskPages';
 import { FoldText } from '../components/landing/FoldText';
 import { FoldPage } from '../components/landing/FoldPage';
 import { Logo } from '../components/landing/Logo';
+import { ServerWakeBanner } from '../components/ui/ServerWakeBanner';
 import { EASE } from '../components/ui/variants';
 import { cn } from '../lib/cn';
 
@@ -65,6 +66,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen overflow-x-clip bg-white text-fg">
+      {busy && <ServerWakeBanner />}
       <header className="sticky top-0 z-40 bg-mark">
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
           <a href="/" aria-label="Dogear home"><Logo size={26} fold="#fff" /></a>

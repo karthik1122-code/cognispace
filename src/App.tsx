@@ -78,14 +78,14 @@ function MainApp() {
 
   // "Try the demo": a private sample workspace, signed in with one click. Returns an error message on failure.
   const tryDemo = useCallback(async (): Promise<string | void> => {
-    try {
-      const res = await fetch(apiUrl('/api/auth/demo'), { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.user) return data?.error || 'Could not open the demo. Please try again.';
-      setUser(data.user);
-      setView('app');
-    } catch {
-      return 'Can’t reach the server. If it was idle, it may be waking up — wait a few seconds and try again.';
+    // A sleeping server can refuse the first few requests while it starts, so keep trying for a while.
+    for (const giveUp = Date.now() + 90_000; ;) {
+      const res = await fetch(apiUrl('/api/auth/demo'), { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' } }).catch(() => null);
+      const data = await res?.json().catch(() => null);
+      if (res?.ok && data?.user) { setUser(data.user); setView('app'); return; }
+      if (res && res.status < 500) return data?.error || 'Could not open the demo. Please try again.';
+      if (Date.now() > giveUp) return 'The server didn’t wake up. Please try again in a minute.';
+      await new Promise((r) => setTimeout(r, 3000));
     }
   }, []);
 
