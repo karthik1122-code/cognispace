@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { User } from "../models/User.js";
 import { Document } from "../models/Document.js";
@@ -6,6 +5,7 @@ import { Task } from "../models/Task.js";
 import { DocumentVersion } from "../models/DocumentVersion.js";
 import { APP_URL, RESET_TOKEN_TTL_MS } from "../config.js";
 import { sendEmail } from "./email.js";
+import { hashPassword, isOldHash, NEVER, NO_ONE, verifyPassword } from "../lib/password.js";
 import { seedUserStarterData } from "./seed.js";
 import { HttpError, badRequest, conflict, notFound, unauthorized } from "../lib/httpError.js";
 
@@ -16,19 +16,19 @@ const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex"
 
 export async function register({ name, email, password }) {
   if (await User.exists({ email })) throw conflict("An account with that email already exists.");
-  const user = await User.create({ name, email, password: await bcrypt.hash(password, 12) });
+  const user = await User.create({ name, email, password: await hashPassword(password) });
   await seedUserStarterData(user._id.toString(), user.name);
   return user;
 }
 
 // "Try the demo": a fresh, private workspace per visitor with the starter pages and tasks, so no one sees anyone
-// else's edits. Its password is random and never shown, so no one can sign in to it later.
+// else's edits. It has no password that could match, so no one can sign in to it later.
 export async function createDemo() {
   await deleteOldDemos();
   const user = await User.create({
     name: "Demo visitor",
     email: `demo-${crypto.randomBytes(6).toString("hex")}@demo.cognispace.app`,
-    password: await bcrypt.hash(crypto.randomBytes(24).toString("base64url"), 10),
+    password: NEVER,
     demo: true,
   });
   await seedUserStarterData(user._id.toString(), "Demo visitor");
@@ -53,8 +53,10 @@ export async function deleteOldDemos(now = Date.now()) {
 /** Returns the user, or null for a wrong email or password (same result for both, so emails stay private). */
 export async function checkCredentials({ email, password }) {
   const user = await User.findOne({ email });
-  const ok = user ? await bcrypt.compare(password, user.password) : false;
-  return ok ? user : null;
+  // An unknown email still costs a full check, so the time taken does not show who has an account.
+  if (!(await verifyPassword(password, user?.password ?? NO_ONE)) || !user) return null;
+  if (isOldHash(user.password)) await User.updateOne({ _id: user._id }, { password: await hashPassword(password) });
+  return user;
 }
 
 // Emails a single-use link. Silent when the email has no account, so it cannot be used to find accounts.
@@ -80,7 +82,7 @@ export async function requestPasswordReset(email) {
 export async function resetPassword({ token, password }) {
   const user = await User.findOne({ resetTokenHash: sha256(token), resetTokenExpires: { $gt: new Date() } });
   if (!user) throw badRequest("This reset link is invalid or has expired. Ask for a new one.");
-  user.password = await bcrypt.hash(password, 12);
+  user.password = await hashPassword(password);
   user.resetTokenHash = null;
   user.resetTokenExpires = null;
   user.sessionVersion = (user.sessionVersion || 0) + 1;
@@ -99,7 +101,7 @@ export async function getUser(userId) {
 export async function deleteAccount(userId, password) {
   const user = await User.findById(userId);
   if (!user) throw notFound("User not found.");
-  if (!(await bcrypt.compare(password, user.password))) throw new HttpError(401, "Incorrect password.");
+  if (!(await verifyPassword(password, user.password))) throw new HttpError(401, "Incorrect password.");
   await Promise.all([
     DocumentVersion.deleteMany({ userId }),
     Document.deleteMany({ userId }),

@@ -56,7 +56,7 @@ React 19 + Vite + Tailwind  ──HTTPS──▶  Express 5 API  ──▶  Mong
    └────────────────────────────────────────────────▶ /api/ai/transform
 ```
 
-* **Auth:** bcrypt (cost 12) + JWT (7 days) in an `httpOnly` cookie only. The token is never put in the response body or in `localStorage`, so page scripts cannot read it. On Vercel, `/api` is rewritten to Render, so the cookie is first-party.
+* **Auth:** scrypt password hashing + JWT (7 days) in an `httpOnly` cookie only. The token is never put in the response body or in `localStorage`, so page scripts cannot read it. On Vercel, `/api` is rewritten to Render, so the cookie is first-party.
 * **Documents** carry a `version`. `PATCH` accepts `baseVersion`; a mismatch returns `409` with the current document instead of overwriting.
 * **Version history** is a separate `DocumentVersion` collection, trimmed to the 50 newest per page.
 * **AI** output is sanitized with an allowlist sanitizer before it is rendered or inserted.
@@ -97,6 +97,16 @@ CI (`.github/workflows/ci.yml`) runs lint, type check and build, the API tests a
 | `GEMINI_MODEL` | no | Defaults to `gemini-3.8-flash` |
 | `GEMINI_FALLBACK_MODEL` | no | Tried if the main model keeps answering 503 or 429 (each model gets 3 attempts) |
 | `AI_DAILY_LIMIT` | no | Per-user AI requests per day (default 60) |
+
+## Staying up
+
+- **A sleeping server.** Free hosting sleeps when idle. The landing page shows at once, and pressing "Try the demo" says the server is waking and opens the workspace by itself when it's ready.
+- **Passwords.** Checked with scrypt on worker threads, so one sign-in doesn't hold up everyone else. Older bcrypt accounts still work and move over at their next sign-in.
+- **Guessing.** Eight wrong tries from one address lock that pair for 15 minutes, and sixty from anywhere lock the email. The counts live in MongoDB.
+- **The database going away.** Requests get `503` with `retry-after`, and the server carries on when it returns.
+- **Scripts.** The content security policy allows only the app's own files, so an injected script can't run.
+
+`server/tests/steady.test.js` checks each of these except the first, which has to be seen in a browser.
 
 ## Deploy
 
