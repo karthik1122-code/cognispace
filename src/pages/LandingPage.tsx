@@ -68,7 +68,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
     <div className="min-h-screen overflow-x-clip bg-white text-fg">
       {busy && <ServerWakeBanner />}
       <header className="sticky top-0 z-40 bg-mark">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
+        <div className="fit mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
           <a href="/" aria-label="Dogear home"><Logo size={26} fold="#fff" /></a>
           <nav className="hidden items-center gap-8 text-[15px] md:flex" aria-label="Primary">
             <a href="#ask" className="hover:underline hover:underline-offset-4">Ask</a>
@@ -84,7 +84,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
 
       <main>
         <section className="bg-mark px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
-          <div className="mx-auto max-w-[1080px]">
+          <div className="fit mx-auto max-w-[1080px]">
             <div className="grid items-end gap-7 md:grid-cols-[1.25fr_1fr] md:gap-8">
               <h1 className="text-[60px] font-medium leading-[0.95] tracking-[-0.045em] sm:text-[92px]"><FoldText now text="Notes that" /><br /><FoldText now text="get done" delay={0.18} /></h1>
               <div>
@@ -100,10 +100,10 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
           </div>
         </section>
 
-        <section id="ask" className="scroll-mt-16 px-5 py-24 sm:px-8 sm:py-36"><div className="mx-auto max-w-[1160px]"><AskPages /></div></section>
+        <section id="ask" className="scroll-mt-16 px-5 py-24 sm:px-8 sm:py-36"><div className="fit mx-auto max-w-[1160px]"><AskPages /></div></section>
 
         <section id="app" className="scroll-mt-16 bg-[#161613] px-5 py-24 text-white sm:px-8 sm:py-32">
-          <div className="mx-auto max-w-[1240px]">
+          <div className="fit mx-auto max-w-[1240px]">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="One page, start to finish." /></h2>
               {demo('bg-mark !text-[#161613] hover:opacity-90')}
@@ -123,7 +123,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
         </section>
 
         <section className="px-5 py-24 sm:px-8 sm:py-32">
-          <div className="mx-auto max-w-[1160px]">
+          <div className="fit mx-auto max-w-[1160px]">
             <h2 className="max-w-[12em] text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Made so you can trust it." /></h2>
             <dl className="mt-14 grid gap-x-12 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
               {DETAILS.map(([t, d], i) => <motion.div key={t} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: EASE }}><dt className="font-display text-[21px] font-semibold tracking-[-0.02em]">{t}</dt><dd className="mt-2 text-[16px] leading-relaxed text-muted">{d}</dd></motion.div>)}
@@ -132,7 +132,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
         </section>
 
         <section id="questions" className="scroll-mt-16 border-t border-line px-5 py-24 sm:px-8 sm:py-32">
-          <div className="mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div className="fit mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-[1fr_1.4fr]">
             <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Questions" /></h2>
             <div>
               {FAQ.map(([q, a], i) => (
@@ -147,7 +147,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
       </main>
 
       <footer className="overflow-hidden bg-mark px-5 pt-20 sm:px-8 sm:pt-28">
-        <div className="mx-auto max-w-[1240px]">
+        <div className="fit mx-auto max-w-[1240px]">
           <div className="flex flex-wrap items-end justify-between gap-8">
             <p className="max-w-[11em] font-display text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Start with your next meeting." /></p>
             <button onClick={onGetStarted} className="btn-primary !h-12 !rounded-xl !px-6 !text-[16px]">Start free <ArrowRight size={17} /></button>
@@ -156,7 +156,7 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
             <span>Dogear, by Karthik Uppari. MIT licence.</span>
             <span className="flex gap-6"><a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">Code <ArrowUpRight size={14} /></a><button onClick={onLogin} className="hover:underline">Log in</button><a href="#questions" className="hover:underline">Questions</a></span>
           </div>
-          <div className="mt-6 h-[22.500vw] whitespace-nowrap text-center font-display text-[27.500vw] font-medium leading-[0.85] tracking-[-0.05em]" aria-hidden><FoldText text="Dogear" by="letter" /></div>
+          <div className="mt-6 bigmark h-[22.5vw] whitespace-nowrap text-center font-display text-[27.5vw] font-medium leading-[0.85] tracking-[-0.05em]" aria-hidden><FoldText text="Dogear" by="letter" /></div>
         </div>
       </footer>
     </div>

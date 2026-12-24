@@ -92,7 +92,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
         )}
 
         {!loading && tasks.length > 0 && mode === 'board' && (
-          <div className="grid min-w-[880px] grid-cols-4 gap-4">
+          <div className="grid min-h-[calc(100vh-190px)] min-w-[880px] grid-cols-4 gap-4">
             {STATUSES.map((col) => {
               const items = tasks.filter((t) => t.status === col);
               return (
@@ -117,7 +117,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
                         draggable
                         onDragStart={() => setDragId(t.id)}
                         onDragEnd={() => { setDragId(null); setOverCol(null); }}
-                        className={cn('group cursor-grab rounded-lg border border-line bg-surface p-3 transition hover:border-line-strong active:cursor-grabbing', dragId === t.id && 'opacity-40')}
+                        className={cn('group cursor-grab rounded-lg border border-line bg-surface p-3 2xl:p-4 transition hover:border-line-strong active:cursor-grabbing', dragId === t.id && 'opacity-40')}
                       >
                         <div className="flex items-start gap-2">
                           <span className={cn('mt-1 h-3.5 w-[3px] flex-none rounded-full', PRIORITY_STYLE[t.priority].bar)} title={`${t.priority} priority`} />
@@ -129,7 +129,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
                             maxLength={200}
                             onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.name) onUpdate(t.id, { name: v }); else e.target.value = t.name; }}
                             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
-                            className="min-w-0 flex-1 resize-none bg-transparent text-[13.5px] font-medium leading-snug outline-none [field-sizing:content]"
+                            className="min-w-0 flex-1 resize-none bg-transparent text-[13.5px] font-medium leading-snug outline-none 2xl:text-[16px] [field-sizing:content]"
                           />
                           <button aria-label={`Delete task ${t.name}`} onClick={() => onDelete(t.id)} className="reveal-on-hover text-faint hover:text-danger"><Trash2 size={13} /></button>
                         </div>

@@ -126,9 +126,9 @@ export function AuthPage({ initialMode = 'login', onLoginSuccess, onBackToLandin
       </div>
 
       <aside className="relative hidden place-items-center overflow-hidden bg-[#ffdf3d] text-[#161613] lg:grid" aria-hidden>
-        <div className="w-full max-w-[600px] p-12">
-          <p className="font-display text-[56px] font-medium leading-[1.02] tracking-[-0.035em]">Fold the lines that matter. Come back when they’re done.</p>
-          <div className="mt-14 max-w-[440px] rotate-[-2deg]"><FoldedNote /></div>
+        <div className="authart w-full p-12">
+          <p className="font-display text-[clamp(50px,5.4vw,112px)] font-medium leading-[0.96] tracking-[-0.045em]">Fold the lines that matter. Come back when they’re done.</p>
+          <div className="mt-14 max-w-[clamp(400px,34vw,660px)] rotate-[-2deg]"><FoldedNote /></div>
         </div>
       </aside>
     </div>
