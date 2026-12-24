@@ -163,3 +163,12 @@
 }
 .cite:hover { filter: brightness(0.94); }
 .cite:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 1px; }
+
+/* Screens arrive in order, once. Big windows get a bigger interface. */
+@media (prefers-reduced-motion: no-preference) {
+  .lift { animation: lift 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  .sheet.lift { animation: lift 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, fold-in 0.6s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms), calc(0.35s + var(--i, 0) * 60ms); }
+  @keyframes lift { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes fold-in { from { --f: 0px; } }
+}
+@media (min-width: 1800px) { .wide { zoom: 1.14; } }

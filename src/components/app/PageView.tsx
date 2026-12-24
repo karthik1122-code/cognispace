@@ -69,7 +69,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
         <div className="h-12" />
       )}
 
-      <div className="mx-auto w-full max-w-[740px] px-6 pb-40 sm:px-10">
+      <div className="mx-auto w-full max-w-[740px] 2xl:max-w-[820px] px-6 pb-40 sm:px-10">
         <div className={cn('relative', doc.cover ? '-mt-9' : 'mt-2')}>
           <Popover trigger={({ toggle }) => (
             <button onClick={toggle} aria-label="Change icon" className="grid h-[68px] w-[68px] place-items-center rounded-xl text-[46px] transition hover:bg-fg/[0.06]">
