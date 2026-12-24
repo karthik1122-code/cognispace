@@ -12,7 +12,7 @@ export function aiSettings(env = process.env) {
   return {
     apiKey: env.GEMINI_API_KEY && env.GEMINI_API_KEY.length > 10 ? env.GEMINI_API_KEY : null,
     models: fallback && fallback !== model ? [model, fallback] : [model],
-    firstTokenMs: num(env.AI_FIRST_TOKEN_MS, 15000), // time allowed until the first words arrive
+    firstTokenMs: num(env.AI_FIRST_TOKEN_MS, 5000), // time allowed until the first words arrive; the fallback answers in about a second
     idleMs: num(env.AI_IDLE_MS, 15000),              // longest gap allowed between chunks
     budgetMs: num(env.AI_BUDGET_MS, 35000),          // total time across all attempts before giving up
   };
@@ -58,7 +58,7 @@ const FATAL = new Set(["not_configured", "key_invalid", "blocked"]);
 
 // A model that just timed out or ran out of quota is skipped for a while, so the next visitor
 // goes straight to the fallback instead of waiting on it again.
-const SKIP_MS = 10 * 60 * 1000;
+const SKIP_MS = 30 * 60 * 1000;
 const skipUntil = new Map();
 const SKIPPABLE = new Set(["timeout", "quota", "model_not_found", "key_denied"]);
 export function resetModelHealth() { skipUntil.clear(); }
