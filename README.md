@@ -56,7 +56,7 @@ React 19 + Vite + Tailwind  ──HTTPS──▶  Express 5 API  ──▶  Mong
    └────────────────────────────────────────────────▶ /api/ai/transform
 ```
 
-* **Auth:** bcrypt (cost 12) + JWT (7 days) in an `httpOnly` cookie only. The token is never put in the response body or in `localStorage`, so page scripts cannot read it. On Vercel, `/api` is rewritten to Render, so the cookie is first-party.
+* **Auth:** scrypt password hashing + JWT (7 days) in an `httpOnly` cookie only. The token is never put in the response body or in `localStorage`, so page scripts cannot read it. On Vercel, `/api` is rewritten to Render, so the cookie is first-party.
 * **Documents** carry a `version`. `PATCH` accepts `baseVersion`; a mismatch returns `409` with the current document instead of overwriting.
 * **Version history** is a separate `DocumentVersion` collection, trimmed to the 50 newest per page.
 * **AI** output is sanitized with an allowlist sanitizer before it is rendered or inserted.
