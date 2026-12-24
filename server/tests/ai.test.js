@@ -1,7 +1,7 @@
 // Copilot model handling, with a fake Gemini client. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { streamGemini, classifyAiError, setAiClientFactory, aiStatus, resetAiStatusCache, aiMessage, resetModelHealth } from "../services/ai.service.js";
+import { aiSettings, streamGemini, classifyAiError, setAiClientFactory, aiStatus, resetAiStatusCache, aiMessage, resetModelHealth } from "../services/ai.service.js";
 
 const settings = (over = {}) => ({ apiKey: "test-key-123456", models: ["main-model", "lite-model"], firstTokenMs: 300, idleMs: 300, budgetMs: 3000, ...over });
 const quiet = { warn: () => {} };
@@ -158,4 +158,8 @@ test("if every model failed recently, it still tries them all", async () => {
   const { r } = await run();
   assert.equal(r.model, "main-model");
   assert.equal(calls.length, 3);
+});
+
+test("a visitor never waits more than five seconds for a stuck main model", () => {
+  assert.ok(aiSettings({}).firstTokenMs <= 5000);
 });
