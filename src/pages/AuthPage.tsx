@@ -78,7 +78,7 @@ export function AuthPage({ initialMode = 'login', onLoginSuccess, onBackToLandin
         </div>
 
         <motion.div key={mode} variants={staggerParent} initial="hidden" animate="show" className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-12">
-          <motion.h1 variants={staggerChild} className="text-[34px] font-semibold tracking-[-0.03em]">{isForgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your workspace'}</motion.h1>
+          <motion.h1 variants={staggerChild} className="text-[28px] font-semibold tracking-[-0.03em]">{isForgot ? 'Reset your password' : isLogin ? 'Welcome back' : 'Create your workspace'}</motion.h1>
           <motion.p variants={staggerChild} className="mb-8 mt-2 text-[14px] text-muted">{isForgot ? 'Enter your email and we will send you a link to choose a new password.' : isLogin ? 'Log in to pick up where you left off.' : 'Your first page is ready as soon as you sign up.'}</motion.p>
 
           <motion.form variants={staggerChild} onSubmit={submit} noValidate className="space-y-4">
