@@ -32,7 +32,7 @@ export function ResetPasswordPage({ token, onDone, onCancel }: { token: string; 
     <div className="grid min-h-screen place-items-center bg-app px-6 text-fg">
       <form onSubmit={submit} noValidate className="w-full max-w-[380px] space-y-4">
         <Logo />
-        <h1 className="pt-4 text-[28px] font-bold tracking-[-0.035em]">Choose a new password</h1>
+        <h1 className="pt-4 text-[24px] font-bold tracking-[-0.035em]">Choose a new password</h1>
         <p className="text-[14px] text-muted">This signs you out on every other device.</p>
         <label className="block"><span className="mb-1.5 block text-[12.5px] font-medium text-muted">New password</span>
           <input className="field" type="password" autoComplete="new-password" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} autoFocus /></label>

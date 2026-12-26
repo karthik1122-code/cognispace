@@ -72,7 +72,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
       <div className="mx-auto w-full max-w-[740px] 2xl:max-w-[820px] px-6 pb-40 sm:px-10">
         <div className={cn('relative', doc.cover ? '-mt-9' : 'mt-2')}>
           <Popover trigger={({ toggle }) => (
-            <button onClick={toggle} aria-label="Change icon" className="grid h-[68px] w-[68px] place-items-center rounded-xl text-[46px] transition hover:bg-fg/[0.06]">
+            <button onClick={toggle} aria-label="Change icon" className="grid h-[68px] w-[68px] place-items-center rounded-xl text-[34px] transition hover:bg-fg/[0.06]">
               {doc.icon || '📄'}
             </button>
           )}>
@@ -96,7 +96,7 @@ export function PageView({ doc, editorKey, onPatch, onAskAI, onSlashUsed, linked
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector<HTMLElement>('.doc-editor')?.focus(); } }}
           placeholder="Untitled"
           aria-label="Page title"
-          className="mt-3 w-full resize-none overflow-hidden bg-transparent font-display text-[42px] font-semibold leading-[1.1] tracking-[-0.025em] outline-none placeholder:text-faint/60"
+          className="mt-3 w-full resize-none overflow-hidden bg-transparent font-display text-[30px] font-semibold leading-[1.1] tracking-[-0.025em] outline-none placeholder:text-faint/60"
         />
 
         <div className="mb-8 mt-2 flex flex-wrap items-center gap-2">

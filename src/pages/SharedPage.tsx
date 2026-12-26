@@ -28,7 +28,7 @@ export function SharedPage({ shareId }: { shareId: string }) {
       </header>
       {error && (
         <main className="mx-auto max-w-[680px] px-6 py-24 text-center">
-          <h1 className="text-[24px] font-semibold">{error}</h1>
+          <h1 className="text-[20px] font-semibold">{error}</h1>
           <p className="mt-2 text-muted">The owner may have stopped sharing it or deleted the page.</p>
           <a href="/" className="btn-primary mt-6 inline-flex">Go to Dogear</a>
         </main>
@@ -37,8 +37,8 @@ export function SharedPage({ shareId }: { shareId: string }) {
       {doc && (
         <main className="mx-auto max-w-[760px] px-6 pb-24 pt-10">
           {doc.cover && <div className="mb-8 h-36 rounded-2xl" style={{ background: doc.cover.startsWith('linear-gradient') ? doc.cover : undefined }} aria-hidden />}
-          <div className="text-[44px] leading-none" aria-hidden>{doc.icon}</div>
-          <h1 className="mt-4 text-[38px] font-bold leading-tight tracking-[-0.03em]">{doc.title || 'Untitled'}</h1>
+          <div className="text-[34px] leading-none" aria-hidden>{doc.icon}</div>
+          <h1 className="mt-4 text-[30px] font-bold leading-tight tracking-[-0.03em]">{doc.title || 'Untitled'}</h1>
           {doc.updatedAt && <p className="mt-2 text-[13px] text-muted">Last edited {new Date(doc.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
           <article className="doc-editor mt-8" dangerouslySetInnerHTML={{ __html: sanitizeHtml(doc.content) }} />
           <footer className="mt-16 border-t border-line pt-6 text-[13px] text-muted">Written in Dogear. <a href="/" className="text-accent hover:underline">Make your own workspace</a></footer>

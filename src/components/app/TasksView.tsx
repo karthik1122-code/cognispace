@@ -54,7 +54,7 @@ export function TasksView({ tasks, loading, userName, onCreate, onUpdate, onDele
     <div className="flex h-full flex-col">
       <div className="flex flex-none flex-wrap items-end gap-4 px-6 pb-4 pt-8 sm:px-10">
         <div>
-          <h1 className="text-[30px] font-semibold tracking-[-0.025em]">Sprint board</h1>
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em]">Sprint board</h1>
           <p className="mt-1 text-[13px] text-muted"><CountUp value={stats.open} /> open · <CountUp value={stats.done} /> done</p>
         </div>
 

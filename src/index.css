@@ -172,6 +172,34 @@
   @keyframes fold-in { from { --f: 0px; } }
 }
 @media (min-width: 1800px) { .wide { zoom: 1.14; } }
-@media (min-width: 1600px) and (min-height: 820px) { .fit { zoom: 1.14; } .fit .bigmark { font-size: calc(25.4vw / 1.14); height: calc(20.8vw / 1.14); } }
-@media (min-width: 1840px) and (min-height: 900px) { .fit { zoom: 1.28; } .fit .bigmark { font-size: calc(25.4vw / 1.28); height: calc(20.8vw / 1.28); } }
-@media (min-width: 2300px) and (min-height: 1150px) { .fit { zoom: 1.55; } .fit .bigmark { font-size: calc(25.4vw / 1.55); height: calc(20.8vw / 1.55); } }
+@media (min-width: 1600px) and (min-height: 820px) { .fit { zoom: 1.14; } }
+@media (min-width: 1840px) and (min-height: 900px) { .fit { zoom: 1.28; } }
+@media (min-width: 2300px) and (min-height: 1150px) { .fit { zoom: 1.55; } }
+
+/* Landing page: a week of notes turning into one board. Sizes are set in WeekToBoard.tsx, which scales the whole stage to fit. */
+.wk { position: relative; height: 620vh; background: rgb(var(--mark)); }
+.wk.still { height: auto; }
+.wk-pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; padding-top: clamp(84px, 12vh, 124px); }
+.wk-says { position: relative; height: 96px; text-align: center; font-weight: 500; font-size: 40px; line-height: 1.08; letter-spacing: -0.03em; }
+.wk-say { position: absolute; inset: 0; padding: 0 20px; }
+.wk-say > span { display: inline-block; overflow: hidden; white-space: pre; padding-bottom: 0.14em; }
+.wk-say i { display: inline-block; font-style: normal; transform: translateY(115%); transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i) * 28ms); }
+.wk-say.was i { transform: translateY(-115%); transition-delay: calc(var(--i) * 12ms); }
+.wk-say.on i { transform: none; transition-delay: calc(0.12s + var(--i) * 34ms); }
+.wk-stage { position: absolute; left: 50%; top: clamp(168px, 24vh, 236px); transform-origin: 50% 0; }
+.wk-page { position: absolute; left: 0; top: 0; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 30px 50px -30px rgb(80 60 0 / 0.7); will-change: transform; }
+.wk-page b { position: absolute; left: 18px; top: 24px; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+.wk-page p { position: absolute; left: 18px; right: 12px; top: calc(var(--lt) + var(--n) * var(--lh)); height: calc(var(--lh) - 4px); display: flex; align-items: center; font-size: 14.5px; line-height: 1.2; color: rgb(var(--muted)); }
+.wk-card { position: absolute; left: 0; top: 0; border-radius: 8px; background: rgb(255 255 255 / var(--card, 0)); box-shadow: 0 0 0 1px rgb(0 0 0 / calc(var(--card, 0) * 0.1)), 0 12px 22px -14px rgb(80 60 0 / calc(var(--card, 0) * 0.7)); will-change: transform; overflow: hidden; }
+.wk-mark { position: absolute; inset: 0; background: rgb(var(--mark)); border-radius: 6px; transform-origin: 0 50%; opacity: calc(1 - var(--card, 0)); }
+.wk-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(8px + var(--card, 0) * 8px); font-size: 14.5px; line-height: 1.2; }
+.wk-t { font-weight: 500; }
+.wk-meta { height: calc(var(--card, 0) * 20px); overflow: hidden; color: rgb(var(--muted)); font-size: 14px; line-height: 20px; }
+.wk-card::after { content: ''; position: absolute; right: 0; top: 0; width: 18px; height: 18px; background: linear-gradient(45deg, rgb(var(--fg)) 50%, rgb(var(--mark)) 50%); border-bottom-left-radius: 5px; opacity: var(--card, 0); }
+.wk-card[data-col='2'] .wk-t { color: rgb(var(--muted)); text-decoration: line-through; }
+.wk-col { position: absolute; display: flex; justify-content: space-between; font-weight: 500; font-size: 15px; }
+.wk-note { position: absolute; right: 24px; bottom: 18px; font-size: 14px; opacity: 0.6; }
+[data-size='tall'] .wk-in { line-height: 1.14; }
+[data-size='tall'] .wk-card[style*='--card: 1'] .wk-in { font-size: 14px; padding: 0 9px; }
+[data-size='tall'] .wk-meta { display: none; }
+@media (max-width: 760px) { .wk { height: 480vh; } .wk-says { font-size: 28px; height: 70px; } .wk-stage { top: 172px; } .wk-note { right: 0; left: 0; text-align: center; bottom: 6px; } }

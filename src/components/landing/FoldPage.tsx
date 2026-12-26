@@ -36,7 +36,7 @@ export function FoldPage() {
     <div ref={ref} className="grid items-start gap-5 text-left md:grid-cols-[1.25fr_1fr] md:gap-8">
       <div className="sheet" style={{ '--f': cards.length ? '64px' : '0px', '--fold': '#161613' } as React.CSSProperties}>
         <div className="pb-6 pt-7 sm:pb-8">
-          <p className="px-6 font-display text-[26px] font-semibold tracking-[-0.025em] sm:px-10 sm:text-[30px]">Monday sync</p>
+          <p className="px-6 font-display text-[21px] font-semibold tracking-[-0.02em] sm:px-10 sm:text-[24px]">Monday sync</p>
           <p className="px-6 pb-4 pt-1 text-[14px] text-muted sm:px-10">Edit any line, or fold it to make a task</p>
           {lines.map((l) => (
             <div key={l.id} className="group relative flex items-center border-t border-black/[0.09]">
@@ -44,7 +44,7 @@ export function FoldPage() {
               <textarea
                 rows={1} value={l.text} aria-label={`Line ${l.id + 1}`} maxLength={90}
                 onChange={(e) => { setTouched(true); set(l.id, { text: e.target.value.replace(/\n/g, ' ') }); }}
-                className={cn('relative min-w-0 flex-1 resize-none bg-transparent py-3 pl-6 text-[15px] leading-snug outline-none [field-sizing:content] sm:py-[15px] sm:pl-10 sm:text-[18px]', l.done && 'text-fg/50 line-through')}
+                className={cn('relative min-w-0 flex-1 resize-none bg-transparent py-3 pl-6 text-[15px] leading-snug outline-none [field-sizing:content] sm:py-[14px] sm:pl-10 sm:text-[16.5px]', l.done && 'text-fg/50 line-through')}
               />
               <button
                 onClick={() => { setTouched(true); set(l.id, { folded: !l.folded, done: false }); }} aria-pressed={l.folded}

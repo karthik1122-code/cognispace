@@ -48,7 +48,7 @@ export function HomeView({ user, docs, tasks, loading, onboarding, onOpenDoc, on
     <div className="h-full overflow-y-auto">
       <div className="wide mx-auto max-w-[1480px] px-6 pb-28 pt-12 sm:px-10 xl:px-14 xl:pt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="lift text-[36px] font-semibold leading-[1] tracking-[-0.045em] xl:text-[68px]">{greeting()}, {first}.</h1>
+          <h1 className="lift text-[28px] font-semibold leading-[1] tracking-[-0.045em] xl:text-[38px]">{greeting()}, {first}.</h1>
           <button className="btn-primary !h-9 !px-4" onClick={() => onNewDoc(TEMPLATES[0])}><Plus size={15} /> New page</button>
         </div>
 
@@ -66,7 +66,7 @@ export function HomeView({ user, docs, tasks, loading, onboarding, onOpenDoc, on
         )}
 
         <section aria-label="Recent pages" className="mt-11">
-          <h2 className="mb-4 text-[19px] font-semibold tracking-[-0.02em] xl:mb-5 xl:text-[26px] xl:tracking-[-0.035em]">Pages</h2>
+          <h2 className="mb-4 text-[19px] font-semibold tracking-[-0.02em] xl:mb-5 xl:text-[20px] xl:tracking-[-0.035em]">Pages</h2>
           {loading && <div className="grid grid-cols-2 gap-5 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-[230px]" />)}</div>}
           <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
             {!loading && recent.map((d, k) => {
@@ -74,7 +74,7 @@ export function HomeView({ user, docs, tasks, loading, onboarding, onOpenDoc, on
               return (
                 <button key={d.id} onClick={() => onOpenDoc(d.id)} className="sheet lift group h-[230px] text-left hover:-translate-y-1 xl:h-[300px]" style={{ '--f': n ? '34px' : '0px', '--i': 2 + k } as React.CSSProperties}>
                   <span className="flex flex-col p-4 xl:p-6">
-                    <span className="text-[20px] leading-none xl:text-[26px]">{d.icon || '📄'}</span>
+                    <span className="text-[20px] leading-none xl:text-[20px]">{d.icon || '📄'}</span>
                     <span className="mt-3 line-clamp-2 font-display text-[16px] font-semibold leading-snug tracking-[-0.015em] xl:mt-5 xl:text-[23px] xl:leading-[1.1] xl:tracking-[-0.03em]">{d.title || 'Untitled'}</span>
                     <span className="mt-2 line-clamp-4 text-[12.5px] leading-relaxed text-muted xl:mt-3 xl:text-[14px]">{plainText(d.content).slice(0, 170) || 'Empty page'}</span>
                     <span className="mt-auto flex items-center gap-1.5 pt-2 text-[12px] text-muted">{n > 0 && <span className="rounded bg-mark px-1.5 py-px font-medium text-[#161613]">{n} open</span>}{timeAgo(d.updatedAt) || 'Just created'}</span>
@@ -94,7 +94,7 @@ export function HomeView({ user, docs, tasks, loading, onboarding, onOpenDoc, on
 
         <section aria-label="Open tasks" className="mt-12">
           <div className="mb-2 flex items-baseline justify-between">
-            <h2 className="text-[19px] font-semibold tracking-[-0.02em] xl:text-[26px] xl:tracking-[-0.035em]">To do</h2>
+            <h2 className="text-[19px] font-semibold tracking-[-0.02em] xl:text-[20px] xl:tracking-[-0.035em]">To do</h2>
             <button onClick={onOpenTasks} className="text-[13px] font-medium underline decoration-fg/25 underline-offset-4 hover:decoration-fg">Open the board</button>
           </div>
           {loading && <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-11" />)}</div>}

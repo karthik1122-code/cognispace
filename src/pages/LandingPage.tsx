@@ -4,7 +4,10 @@ import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { AskPages } from '../components/landing/AskPages';
 import { FoldText } from '../components/landing/FoldText';
 import { FoldPage } from '../components/landing/FoldPage';
+import { Headline } from '../components/landing/Headline';
 import { Logo } from '../components/landing/Logo';
+import { TrustTiles } from '../components/landing/TrustTiles';
+import { WeekToBoard } from '../components/landing/WeekToBoard';
 import { ServerWakeBanner } from '../components/ui/ServerWakeBanner';
 import { EASE } from '../components/ui/variants';
 import { cn } from '../lib/cn';
@@ -22,15 +25,6 @@ const VIEWS = [
   { key: 'page', tab: 'Write', text: 'Headings, to-dos, toggles and code, all from the “/” key.' },
   { key: 'tasks', tab: 'Pick the tasks', text: 'Dogear finds the action items. You tick the ones you want.' },
   { key: 'board', tab: 'Get them done', text: 'Drag tasks across the board. Each one opens the page it came from.' },
-];
-
-const DETAILS = [
-  ['It only says Saved when it is', 'If you go offline, your edits wait and retry. If another tab changed the page, you choose which version to keep.'],
-  ['Every version is kept', 'Dogear takes a snapshot as you write, up to 50 per page. Restore one and your current text goes into history too.'],
-  ['You approve what AI writes', 'Copilot shows its draft first. Nothing touches your page until you insert it, and you can undo that.'],
-  ['Share one page, not everything', 'Make a read-only link to a single page. Switch it off and the link stops working.'],
-  ['Your data is yours to take', 'Export every page and task as one file, or delete your account and everything in it.'],
-  ['Hands on the keyboard', 'Press ⌘K to search, / to add a block and ⌘J to ask. That’s most of it.'],
 ];
 
 const FAQ = [
@@ -86,9 +80,9 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
         <section className="bg-mark px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20">
           <div className="fit mx-auto max-w-[1080px]">
             <div className="grid items-end gap-7 md:grid-cols-[1.25fr_1fr] md:gap-8">
-              <h1 className="text-[60px] font-medium leading-[0.95] tracking-[-0.045em] sm:text-[92px]"><FoldText now text="Notes that" /><br /><FoldText now text="get done" delay={0.18} /></h1>
+              <h1 className="text-[40px] font-medium leading-[1.02] tracking-[-0.035em] sm:text-[58px]"><FoldText now text="Notes that" /><br /><FoldText now text="get done" delay={0.18} /></h1>
               <div>
-                <p className="max-w-[26em] text-[18px] leading-relaxed">Fold a line in your notes and it becomes a task, with the person and the date already on it.</p>
+                <p className="max-w-[26em] text-[17px] leading-relaxed">Fold a line in your notes and it becomes a task, with the person and the date already on it.</p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <button onClick={onGetStarted} className="btn-primary !h-12 !rounded-xl !px-6 !text-[16px]">Start free <ArrowRight size={17} /></button>
                   {demo('border-[1.5px] border-black/80 hover:bg-black/10')}
@@ -102,17 +96,19 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
 
         <section id="ask" className="scroll-mt-16 px-5 py-24 sm:px-8 sm:py-36"><div className="fit mx-auto max-w-[1160px]"><AskPages /></div></section>
 
+        <WeekToBoard />
+
         <section id="app" className="scroll-mt-16 bg-[#161613] px-5 py-24 text-white sm:px-8 sm:py-32">
           <div className="fit mx-auto max-w-[1240px]">
             <div className="flex flex-wrap items-end justify-between gap-6">
-              <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="One page, start to finish." /></h2>
+              <h2 className="text-[30px] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[40px]"><Headline way="deal" text="One page, start to finish." /></h2>
               {demo('bg-mark !text-[#161613] hover:opacity-90')}
             </div>
             <div className="mt-10 grid gap-x-8 sm:grid-cols-3" role="tablist" aria-label="Parts of the app">
               {VIEWS.map((v, i) => (
                 <button key={v.key} role="tab" aria-selected={view === i} onClick={() => setView(i)} className={cn('relative border-t-2 border-white/20 py-4 text-left transition-colors', view !== i && 'text-white/65 hover:text-white')}>
                   {view === i && <motion.span layoutId="tab" className="absolute inset-x-0 -top-0.5 h-0.5 bg-mark" transition={{ type: 'spring', stiffness: 260, damping: 28 }} />}
-                  <span className="block font-display text-[21px] font-medium tracking-[-0.02em]">{v.tab}</span><span className="mt-1 block max-w-[24em] text-[15px] leading-relaxed text-white/70">{v.text}</span>
+                  <span className="block font-display text-[18px] font-medium tracking-[-0.015em]">{v.tab}</span><span className="mt-1 block max-w-[24em] text-[15px] leading-relaxed text-white/70">{v.text}</span>
                 </button>
               ))}
             </div>
@@ -124,21 +120,19 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
 
         <section className="px-5 py-24 sm:px-8 sm:py-32">
           <div className="fit mx-auto max-w-[1160px]">
-            <h2 className="max-w-[12em] text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Made so you can trust it." /></h2>
-            <dl className="mt-14 grid gap-x-12 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
-              {DETAILS.map(([t, d], i) => <motion.div key={t} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: EASE }}><dt className="font-display text-[21px] font-semibold tracking-[-0.02em]">{t}</dt><dd className="mt-2 text-[16px] leading-relaxed text-muted">{d}</dd></motion.div>)}
-            </dl>
+            <h2 className="text-[30px] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[40px]"><Headline way="tick" text="Made so you can trust it." /></h2>
+            <TrustTiles />
           </div>
         </section>
 
         <section id="questions" className="scroll-mt-16 border-t border-line px-5 py-24 sm:px-8 sm:py-32">
           <div className="fit mx-auto grid max-w-[1160px] gap-10 lg:grid-cols-[1fr_1.4fr]">
-            <h2 className="text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Questions" /></h2>
+            <h2 className="text-[30px] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[40px]"><Headline way="turn" text="Questions" /></h2>
             <div>
               {FAQ.map(([q, a], i) => (
                 <div key={q} className="border-b border-line-strong first:border-t">
-                  <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-[20px] font-medium tracking-[-0.015em]">{q}<Plus size={20} className={cn('flex-none transition-transform duration-300', open === i && 'rotate-45')} /></button>
-                  <div className={cn('grid transition-[grid-template-rows] duration-300', open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}><div className="overflow-hidden" inert={open !== i}><p className="max-w-[36em] pb-6 text-[16.5px] leading-relaxed text-muted">{a}</p></div></div>
+                  <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-[17px] font-medium tracking-[-0.01em]">{q}<Plus size={20} className={cn('flex-none transition-transform duration-300', open === i && 'rotate-45')} /></button>
+                  <div className={cn('grid transition-[grid-template-rows] duration-300', open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}><div className="overflow-hidden" inert={open !== i}><p className="max-w-[36em] pb-6 text-[16px] leading-relaxed text-muted">{a}</p></div></div>
                 </div>
               ))}
             </div>
@@ -149,14 +143,13 @@ export function LandingPage({ onGetStarted, onLogin, onTryDemo }: Props) {
       <footer className="overflow-hidden bg-mark px-5 pt-20 sm:px-8 sm:pt-28">
         <div className="fit mx-auto max-w-[1240px]">
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <p className="max-w-[11em] font-display text-[40px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[56px]"><FoldText text="Start with your next meeting." /></p>
+            <p className="max-w-[11em] font-display text-[30px] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[40px]"><Headline way="write" text="Start with your next meeting." /></p>
             <button onClick={onGetStarted} className="btn-primary !h-12 !rounded-xl !px-6 !text-[16px]">Start free <ArrowRight size={17} /></button>
           </div>
-          <div className="mt-16 flex flex-wrap justify-between gap-4 border-t border-black/25 py-6 text-[15px]">
+          <div className="mt-24 flex flex-wrap justify-between gap-4 border-t border-black/25 py-6 text-[15px] sm:mt-32">
             <span>Dogear, by Karthik Uppari. MIT licence.</span>
             <span className="flex gap-6"><a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">Code <ArrowUpRight size={14} /></a><button onClick={onLogin} className="hover:underline">Log in</button><a href="#questions" className="hover:underline">Questions</a></span>
           </div>
-          <div className="mt-6 bigmark h-[22.5vw] whitespace-nowrap text-center font-display text-[27.5vw] font-medium leading-[0.85] tracking-[-0.05em]" aria-hidden><FoldText text="Dogear" by="letter" /></div>
         </div>
       </footer>
     </div>
